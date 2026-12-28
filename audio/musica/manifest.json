@@ -1,0 +1,21 @@
+{
+  "capas": {},
+  "emisoras": {
+    "boombap": {
+      "pistas": [
+        "east-1.m4a",
+        "east-2.m4a",
+        "west-1.m4a",
+        "west-2.m4a"
+      ],
+      "cunas": []
+    },
+    "municipal": {
+      "pistas": [
+        "sardana-1.m4a",
+        "sardana-2.m4a"
+      ],
+      "cunas": []
+    }
+  }
+}

@@ -1,0 +1,76 @@
+<!DOCTYPE html><meta charset="utf-8"><title>recortador</title>
+<script type="module">
+import { FICHAS, GIRO, LAMINAS } from '../fichas.js';
+import { quitarFondo, figuras } from '../recorte.js';
+const ALTO = 512, MARGEN = 6;   // píxeles del atlas para la altura del personaje; separación entre vistas
+const cargar = url => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error('No carga ' + url)); i.src = url; });
+
+/** ¿Es una lámina de giro? Cuatro figuras de la misma altura, con la segunda (el perfil) la más estrecha. */
+function esGiro(figs) {
+  if (figs.length !== 4) return false;
+  const cajas = figs.map(f => f.caja), alto = cajas.map(c => c[3] - c[1]), ancho = cajas.map(c => c[2] - c[0]);
+  return Math.max(...alto) / Math.min(...alto) < 1.1 && Math.min(...alto) > 300 && ancho[1] === Math.min(...ancho);
+}
+
+window.recortar = async (quien, archivos) => {
+  const f = FICHAS[quien], trozos = [], hojas = new Map();
+  // Una lámina se nombra por su archivo o por su tamaño en bytes ({ bytes }), que aguanta los renombrados.
+  const ruta = r => {
+    if (typeof r === 'string') return r.includes('/') ? r : `${quien}/originales/${r}`;
+    const a = archivos.find(x => x.bytes === r.bytes);
+    if (!a) throw new Error(`no hay ninguna lámina de ${r.bytes} bytes en la carpeta`);
+    return a.ruta;
+  };
+  // /__sujeto/ sirve la lámina ya separada del fondo (o la original, si no hay separador).
+  const hoja = async r => { const u = ruta(r); if (!hojas.has(u)) hojas.set(u, await cargar('/__sujeto/' + u)); return hojas.get(u); };
+  // Giro: el indicado en la ficha o, si no, el primero que lo parezca.
+  let giro = null;
+  // Giro: el de la ficha; si no, la lámina que se llame «giro» (no las versiones anteriores); si no, la que lo parezca.
+  const porNombre = archivos.map(x => x.ruta).filter(x => /giro/.test(x) && !/anterior/.test(x));
+  for (const cual of f.giro ? [ruta(f.giro)] : [...porNombre, ...archivos.map(x => x.ruta).filter(x => !porNombre.includes(x))]) {
+    const img = await hoja(cual), limpio = quitarFondo(img, [0, 0, img.width, img.height]);
+    // `cortes` de la ficha: columnas por donde separar a mano figuras que se tocan.
+    for (const x of f.cortes || []) {
+      limpio.canvas.getContext('2d').clearRect(x - 1, 0, 3, img.height);
+      for (let y = 0; y < img.height; y++) for (let d = -1; d <= 1; d++) limpio.mascara[y * img.width + x + d] = 0;
+    }
+    const cajas = figuras(limpio);
+    if (f.giro ? cajas.length === 4 : esGiro(cajas)) { giro = { ruta: cual, limpio, cajas }; break; }
+    if (f.giro) throw new Error(`la lámina de giro ${cual} tiene ${cajas.length} figuras y se esperaban 4`);
+  }
+  if (!giro) throw new Error('ninguna lámina parece un giro (cuatro figuras de cuerpo entero en fila)');
+  giro.cajas.forEach((fig, i) => trozos.push({ nombre: GIRO[i][0], mira: GIRO[i][1], alto: f.altura, canvas: fig.canvas }));
+  for (const [nombre, p] of Object.entries(f.poses || {})) {
+    // De un recuadro de pose, la figura mayor (lo demás son trozos de las vecinas).
+    const figs = figuras(quitarFondo(await hoja(p.hoja), p.r));
+    const fig = figs.reduce((a, b) => (b.canvas.width * b.canvas.height > a.canvas.width * a.canvas.height ? b : a));
+    trozos.push({ nombre, mira: p.mira, alto: p.alto, canvas: fig.canvas });
+  }
+  // Todas las vistas en una fila, cada una a la escala de su altura real.
+  let x = MARGEN;
+  for (const t of trozos) {
+    t.h = Math.round(ALTO * t.alto / f.altura);
+    t.w = Math.round(t.h * t.canvas.width / t.canvas.height);
+    t.x = x; x += t.w + MARGEN;
+  }
+  const atlas = document.createElement('canvas');
+  atlas.width = x; atlas.height = ALTO + MARGEN * 2;
+  const g = atlas.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  const vistas = {};
+  for (const t of trozos) {
+    const y = atlas.height - MARGEN - t.h;
+    g.drawImage(t.canvas, t.x, y, t.w, t.h);
+    vistas[t.nombre] = { x: t.x, y, w: t.w, h: t.h, alto: t.alto, mira: t.mira };
+  }
+  for (const [vista, b] of Object.entries(f.boca || {})) if (vistas[vista]) vistas[vista].boca = b;
+  return { png: atlas.toDataURL('image/png'), giro: giro.ruta, datos: { nombre: f.nombre, altura: f.altura, alias: f.alias || {}, ancho: atlas.width, alto: atlas.height, vistas } };
+};
+/** Diagnóstico: cuántas figuras ve en cada lámina y sus cajas. */
+window.diagnostico = async archivos => {
+  const out = [];
+  for (const ruta of archivos) { const img = await cargar('/__sujeto/' + ruta), cajas = figuras(quitarFondo(img, [0, 0, img.width, img.height])); out.push(ruta.split('/').pop() + ': ' + cajas.map(f => f.caja).map(c => `${c[2] - c[0]}x${c[3] - c[1]}@${c[0]}`).join(' ')); }
+  return out;
+};
+window.listo = Object.keys(FICHAS);
+</script>

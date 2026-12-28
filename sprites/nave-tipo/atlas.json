@@ -1,0 +1,41 @@
+{
+ "nombre": "Uno de la nave",
+ "altura": 1.8,
+ "alias": {},
+ "ancho": 1068,
+ "alto": 524,
+ "vistas": {
+  "frente": {
+   "x": 6,
+   "y": 6,
+   "w": 313,
+   "h": 512,
+   "alto": 1.8,
+   "mira": 0
+  },
+  "lado": {
+   "x": 325,
+   "y": 6,
+   "w": 146,
+   "h": 512,
+   "alto": 1.8,
+   "mira": -1
+  },
+  "espalda": {
+   "x": 477,
+   "y": 6,
+   "w": 307,
+   "h": 512,
+   "alto": 1.8,
+   "mira": 0
+  },
+  "cuartos": {
+   "x": 790,
+   "y": 6,
+   "w": 272,
+   "h": 512,
+   "alto": 1.8,
+   "mira": -1
+  }
+ }
+}

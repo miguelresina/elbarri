@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>L'ARBRONX</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; background: #1b1d24; color: #fff; font-family: system-ui, -apple-system, sans-serif; }
+  [hidden] { display: none !important; }
+  #lienzo, #tactil { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #minimapa { position: fixed; left: calc(10px + env(safe-area-inset-left)); top: calc(10px + env(safe-area-inset-top)); width: 130px; height: 130px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 10px #0006; touch-action: none; }
+  #lugar { position: fixed; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); transform: translateX(-50%); text-align: center; text-shadow: 0 1px 3px #000, 0 0 6px #000; pointer-events: none; max-width: 44vw; }
+  #calle { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #distrito { font-size: 11px; opacity: .85; letter-spacing: .08em; text-transform: uppercase; }
+  #rotulos { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .rotulo { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 11px; padding: 2px 7px; border-radius: 9px; background: #0007; }
+  .rotulo.hito { font-size: 13px; font-weight: 700; background: #7a1f33d0; }
+  .boton { position: fixed; display: flex; align-items: center; justify-content: center; flex-direction: column; border-radius: 50%; background: #0006; border: 2px solid #fffc; color: #fff; font-size: 15px; font-weight: 700; text-align: center; line-height: 1.15; touch-action: none; cursor: pointer; }
+  .boton.pulsado, .boton:active { background: #e8a11ccc; }
+  #b-accion { width: 78px; height: 78px; right: calc(20px + env(safe-area-inset-right)); bottom: 110px; background: #1f6f4ad0; }
+  #b-accion b { font-size: 15px; } #b-accion small { font-size: 10px; opacity: .7; }
+  #b-correr { width: 70px; height: 70px; right: calc(112px + env(safe-area-inset-right)); bottom: 36px; }
+  #b-luz { width: 38px; height: 38px; right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); font-size: 18px; }
+  .zona { position: fixed; display: none; gap: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); padding: 10px; touch-action: none; }
+  .zona .boton { position: static; width: 82px; height: 82px; font-size: 30px; }
+  #z-giro { left: calc(8px + env(safe-area-inset-left)); }
+  #z-pedales { right: calc(8px + env(safe-area-inset-right)); align-items: flex-end; }
+  #z-pedales #b-freno { width: 74px; height: 74px; font-size: 13px; }
+  #z-pedales #b-gas { width: 92px; height: 92px; font-size: 18px; background: #1f6f4ab0; }
+  #z-pedales #b-gas.pulsado { background: #e8a11ccc; }
+  #velocidad { position: fixed; display: none; right: calc(58px + env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); text-align: right; text-shadow: 0 1px 4px #000; pointer-events: none; }
+  #kmh { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #tipo-veh { font-size: 11px; opacity: .9; }
+  .en-vehiculo .zona { display: flex; }
+  .en-vehiculo #velocidad { display: block; }
+  .en-vehiculo #b-correr { display: none; }
+  .en-vehiculo #b-accion { width: 62px; height: 62px; bottom: 140px; background: #8a2f2fd0; }
+  #joy-base { position: fixed; display: none; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; border: 2px solid #fffa; background: #0003; pointer-events: none; }
+  #joy-palanca { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; border-radius: 50%; background: #fffc; transform: translate(-50%,-50%); }
+  #atribucion { position: fixed; right: 4px; bottom: 1px; font-size: 9px; opacity: .9; text-shadow: 0 0 3px #000; pointer-events: none; z-index: 30; }
+  #fps { position: fixed; left: 150px; top: 8px; font: 11px monospace; text-shadow: 0 0 3px #000; pointer-events: none; }
+  #inicio, #girar { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; }
+  #inicio { background: linear-gradient(#23304fee, #7a3b22ee); z-index: 10; }
+  h1 { font-size: clamp(28px, 7vw, 54px); letter-spacing: .06em; line-height: 1; }
+  h2 { font-size: 15px; font-weight: 500; opacity: .85; }
+  #inicio p { font-size: 12px; opacity: .8; max-width: 520px; line-height: 1.5; }
+  #inicio .creditos { font-size: 10px; opacity: .75; line-height: 1.4; }
+  #b-jugar { font-size: 20px; font-weight: 800; padding: 13px 52px; border-radius: 40px; border: 0; background: #ffd34d; color: #2a1c05; cursor: pointer; touch-action: manipulation; }
+  #b-jugar:disabled { opacity: .5; }
+  #error { color: #ffb3b3; font-size: 12px; }
+  #b-reintentar { word-spacing: .18em; font-size: 16px; padding: 4px 22px 7px; max-width: 90vw; cursor: pointer; touch-action: manipulation; }
+  #girar { display: none; background: #1b1d24; z-index: 20; font-size: 20px; font-weight: 700; }
+  #girar span { font-size: 60px; }
+  @media (orientation: portrait) and (pointer: coarse) { #girar { display: flex; } }
+  @media (hover: hover) and (pointer: fine) { #b-accion small::after { content: 'tecla E'; } }
+  @media (max-height: 360px) { #minimapa { width: 104px; height: 104px; } .zona .boton { width: 70px; height: 70px; } #z-pedales #b-gas { width: 80px; height: 80px; } #z-pedales #b-freno { width: 64px; height: 64px; } }
+</style>
+<link rel="stylesheet" href="interfaz/interfaz.css">
+</head>
+<body>
+  <canvas id="lienzo"></canvas>
+  <div id="rotulos"></div>
+  <div id="tactil"></div>
+  <div id="joy-base"><div id="joy-palanca"></div></div>
+  <canvas id="minimapa" title="Toca para cambiar el zoom"></canvas>
+  <div id="lugar"><div id="calle"></div><div id="distrito"></div></div>
+  <div id="velocidad"><span id="kmh">0</span> km/h<div id="tipo-veh"></div></div>
+  <button class="boton" id="b-luz" aria-label="Cambiar luz">&#9728;</button>
+  <div class="zona" id="z-giro"><div class="boton" id="b-izq">&#9664;&#xFE0E;</div><div class="boton" id="b-der">&#9654;&#xFE0E;</div></div>
+  <div class="zona" id="z-pedales"><div class="boton" id="b-freno">FRENO<br><small>atrás</small></div><div class="boton" id="b-gas">GAS</div></div>
+  <button class="boton" id="b-correr">Correr</button>
+  <button class="boton" id="b-accion" hidden><b>Subir</b><small></small></button>
+  <div id="fps"></div>
+  <div id="inicio">
+    <h1>L'ARBRONX</h1>
+    <h2>L'Arboç</h2>
+    <button id="b-jugar" disabled>Cargando…</button>
+    <button id="b-reintentar" class="ui-boton" hidden>No se ha podido cargar. Toca para reintentar</button>
+    <p>Móvil en horizontal: pulgar izquierdo para andar, arrastra a la derecha para mirar.<span class="teclado"><br>Teclado: WASD o flechas, Mayús para correr, E para subir o bajar, ratón para la cámara.</span></p>
+    <p class="creditos">Datos del mapa © OpenStreetMap contributors (ODbL)<br>Edificios elaborados a partir de datos de la Dirección General del Catastro<br>Relieve: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0 (consulta: 26-12-2026)</p>
+    <div id="error"></div>
+  </div>
+  <div id="girar"><span>&#8635;</span>Gira el móvil<small>El juego se ve en horizontal</small></div>
+  <div id="atribucion">© OpenStreetMap contributors · Elaborado con datos de la D. G. del Catastro · Relieve ICGC, CC BY 4.0</div>
+  <script>
+  // Vigilante del arranque. Va aquí dentro y sin módulos: si falla la descarga de un solo módulo, js/principal.js no
+  // llega a ejecutarse y nadie más puede quitar el «Cargando…». Reintenta solo (recarga, 2 veces) y, si sigue sin ir,
+  // enseña «No se ha podido cargar. Toca para reintentar». Ver SISTEMAS.md, «Arranque».
+  (() => {
+    const CLAVE = 'arbronx-recargas', MAX = 2, SIN_MODULOS = 10000, SIN_LISTO = 30000;
+    const $ = id => document.getElementById(id), jugar = $('b-jugar'), otra = $('b-reintentar');
+    const hechas = () => { try { return +sessionStorage.getItem(CLAVE) || 0; } catch { return MAX; } };
+    const apunta = n => { try { n ? sessionStorage.setItem(CLAVE, n) : sessionStorage.removeItem(CLAVE); return true; } catch { return false; } };
+    let parado = false;
+    const avisar = () => { jugar.hidden = true; otra.hidden = false; };
+    const A = window.__arranque = {
+      modulos: false, estado: 'cargando', motivo: '',
+      /** Algo no ha llegado (módulo, datos) o tarda demasiado. */
+      fallo(motivo, grave = true) {
+        if (parado || $('inicio').hidden) return;
+        A.motivo = String(motivo || '');
+        const n = hechas();
+        if (n < MAX && apunta(n + 1)) { parado = true; A.estado = 'reintentando'; jugar.disabled = true; jugar.textContent = 'Reintentando…'; setTimeout(() => location.reload(), 500 + 700 * n); }
+        else if (grave) { parado = true; A.estado = 'fallo'; avisar(); }
+        // Un sistema secundario (sonido, policía…) que sigue sin llegar tras reintentar no impide jugar.
+      },
+      /** Lo llama js/principal.js cuando el botón ya dice «Jugar» o «Continuar». */
+      listo() { if (A.estado === 'reintentando') return; A.estado = 'listo'; apunta(0); jugar.hidden = false; otra.hidden = true; },
+    };
+    otra.addEventListener('click', () => { apunta(0); otra.disabled = true; otra.textContent = 'Reintentando…'; location.reload(); });
+    // Un <script> que no carga (él o cualquiera de sus import) avisa con «error» en el propio elemento.
+    window.addEventListener('error', e => { if (e.target && e.target.tagName === 'SCRIPT') A.fallo('no carga ' + e.target.src, /js\/principal\.js/.test(e.target.src)); }, true);
+    setTimeout(() => { if (!A.modulos) A.fallo('los módulos no han llegado en ' + SIN_MODULOS / 1000 + ' s'); }, SIN_MODULOS);
+    // Muy lento pero sin error: no se recarga (la carga sigue y, si acaba, vuelve «Jugar»); se ofrece reintentar.
+    setTimeout(() => { if (A.estado === 'cargando') { A.motivo = 'sin terminar a los ' + SIN_LISTO / 1000 + ' s'; avisar(); } }, SIN_LISTO);
+  })();
+  </script>
+  <script type="module" src="js/principal.js"></script>
+  <script type="module" src="js/sonido/index.js"></script>
+  <script type="module" src="js/mandos.js"></script>
+  <script type="module" src="js/dealing/index.js"></script>
+  <script type="module" src="js/policia/index.js"></script>
+  <script type="module" src="interfaz/paginas.js"></script>
+  <script type="module" src="interfaz/ligero.js"></script>
+  <script type="module" src="interfaz/paneles.js"></script>
+</body>
+</html>

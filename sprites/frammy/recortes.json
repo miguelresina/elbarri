@@ -1,0 +1,318 @@
+{
+ "personaje": "frammy",
+ "nota": "Generado por herramientas/recortar_laminas.py. pies = columna del apoyo, en píxeles del recorte.",
+ "recortes": [
+  {
+   "archivo": "recortes/01-giro-de-modelo-frente.png",
+   "hoja": "01-giro-de-modelo",
+   "nombre": "frente",
+   "ancho": 400,
+   "alto": 808,
+   "pies": 196,
+   "origen": [
+    17,
+    95
+   ]
+  },
+  {
+   "archivo": "recortes/01-giro-de-modelo-lado.png",
+   "hoja": "01-giro-de-modelo",
+   "nombre": "lado",
+   "ancho": 202,
+   "alto": 806,
+   "pies": 75,
+   "origen": [
+    455,
+    97
+   ]
+  },
+  {
+   "archivo": "recortes/01-giro-de-modelo-espalda.png",
+   "hoja": "01-giro-de-modelo",
+   "nombre": "espalda",
+   "ancho": 397,
+   "alto": 806,
+   "pies": 197,
+   "origen": [
+    722,
+    97
+   ]
+  },
+  {
+   "archivo": "recortes/01-giro-de-modelo-cuartos.png",
+   "hoja": "01-giro-de-modelo",
+   "nombre": "cuartos",
+   "ancho": 357,
+   "alto": 809,
+   "pies": 168,
+   "origen": [
+    1140,
+    96
+   ]
+  },
+  {
+   "archivo": "recortes/02-cabeza-01.png",
+   "hoja": "02-cabeza",
+   "nombre": "01",
+   "ancho": 325,
+   "alto": 428,
+   "pies": 162,
+   "origen": [
+    125,
+    42
+   ]
+  },
+  {
+   "archivo": "recortes/02-cabeza-02.png",
+   "hoja": "02-cabeza",
+   "nombre": "02",
+   "ancho": 260,
+   "alto": 426,
+   "pies": 103,
+   "origen": [
+    644,
+    42
+   ]
+  },
+  {
+   "archivo": "recortes/02-cabeza-03.png",
+   "hoja": "02-cabeza",
+   "nombre": "03",
+   "ancho": 309,
+   "alto": 427,
+   "pies": 146,
+   "origen": [
+    1093,
+    43
+   ]
+  },
+  {
+   "archivo": "recortes/02-cabeza-04.png",
+   "hoja": "02-cabeza",
+   "nombre": "04",
+   "ancho": 330,
+   "alto": 437,
+   "pies": 162,
+   "origen": [
+    124,
+    536
+   ]
+  },
+  {
+   "archivo": "recortes/02-cabeza-05.png",
+   "hoja": "02-cabeza",
+   "nombre": "05",
+   "ancho": 248,
+   "alto": 439,
+   "pies": 111,
+   "origen": [
+    640,
+    533
+   ]
+  },
+  {
+   "archivo": "recortes/02-cabeza-06.png",
+   "hoja": "02-cabeza",
+   "nombre": "06",
+   "ancho": 309,
+   "alto": 437,
+   "pies": 151,
+   "origen": [
+    1091,
+    536
+   ]
+  },
+  {
+   "archivo": "recortes/03-expresiones-01.png",
+   "hoja": "03-expresiones",
+   "nombre": "01",
+   "ancho": 325,
+   "alto": 443,
+   "pies": 162,
+   "origen": [
+    120,
+    35
+   ]
+  },
+  {
+   "archivo": "recortes/03-expresiones-02.png",
+   "hoja": "03-expresiones",
+   "nombre": "02",
+   "ancho": 326,
+   "alto": 468,
+   "pies": 162,
+   "origen": [
+    606,
+    10
+   ]
+  },
+  {
+   "archivo": "recortes/03-expresiones-03.png",
+   "hoja": "03-expresiones",
+   "nombre": "03",
+   "ancho": 328,
+   "alto": 442,
+   "pies": 162,
+   "origen": [
+    1092,
+    36
+   ]
+  },
+  {
+   "archivo": "recortes/03-expresiones-04.png",
+   "hoja": "03-expresiones",
+   "nombre": "04",
+   "ancho": 334,
+   "alto": 456,
+   "pies": 165,
+   "origen": [
+    117,
+    513
+   ]
+  },
+  {
+   "archivo": "recortes/03-expresiones-05.png",
+   "hoja": "03-expresiones",
+   "nombre": "05",
+   "ancho": 330,
+   "alto": 455,
+   "pies": 164,
+   "origen": [
+    604,
+    514
+   ]
+  },
+  {
+   "archivo": "recortes/03-expresiones-06.png",
+   "hoja": "03-expresiones",
+   "nombre": "06",
+   "ancho": 331,
+   "alto": 455,
+   "pies": 162,
+   "origen": [
+    1089,
+    514
+   ]
+  },
+  {
+   "archivo": "recortes/04-poses-de-juego-01.png",
+   "hoja": "04-poses-de-juego",
+   "nombre": "01",
+   "ancho": 194,
+   "alto": 440,
+   "pies": 96,
+   "origen": [
+    112,
+    36
+   ]
+  },
+  {
+   "archivo": "recortes/04-poses-de-juego-02.png",
+   "hoja": "04-poses-de-juego",
+   "nombre": "02",
+   "ancho": 650,
+   "alto": 465,
+   "pies": 319,
+   "origen": [
+    437,
+    13
+   ]
+  },
+  {
+   "archivo": "recortes/04-poses-de-juego-03.png",
+   "hoja": "04-poses-de-juego",
+   "nombre": "03",
+   "ancho": 240,
+   "alto": 338,
+   "pies": 112,
+   "origen": [
+    1202,
+    135
+   ]
+  },
+  {
+   "archivo": "recortes/04-poses-de-juego-04.png",
+   "hoja": "04-poses-de-juego",
+   "nombre": "04",
+   "ancho": 393,
+   "alto": 449,
+   "pies": 161,
+   "origen": [
+    86,
+    525
+   ]
+  },
+  {
+   "archivo": "recortes/04-poses-de-juego-05.png",
+   "hoja": "04-poses-de-juego",
+   "nombre": "05",
+   "ancho": 320,
+   "alto": 447,
+   "pies": 153,
+   "origen": [
+    587,
+    526
+   ]
+  },
+  {
+   "archivo": "recortes/04-poses-de-juego-06.png",
+   "hoja": "04-poses-de-juego",
+   "nombre": "06",
+   "ancho": 336,
+   "alto": 424,
+   "pies": 174,
+   "origen": [
+    1062,
+    550
+   ]
+  },
+  {
+   "archivo": "recortes/05-accion-propia-01.png",
+   "hoja": "05-accion-propia",
+   "nombre": "01",
+   "ancho": 318,
+   "alto": 877,
+   "pies": 156,
+   "origen": [
+    105,
+    69
+   ]
+  },
+  {
+   "archivo": "recortes/05-accion-propia-02.png",
+   "hoja": "05-accion-propia",
+   "nombre": "02",
+   "ancho": 447,
+   "alto": 938,
+   "pies": 218,
+   "origen": [
+    497,
+    11
+   ]
+  },
+  {
+   "archivo": "recortes/05-accion-propia-03.png",
+   "hoja": "05-accion-propia",
+   "nombre": "03",
+   "ancho": 453,
+   "alto": 873,
+   "pies": 184,
+   "origen": [
+    1059,
+    76
+   ]
+  },
+  {
+   "archivo": "recortes/10-gestos-de-vineta-01.png",
+   "hoja": "10-gestos-de-vineta",
+   "nombre": "01",
+   "ancho": 1532,
+   "alto": 1002,
+   "pies": 752,
+   "origen": [
+    4,
+    15
+   ]
+  }
+ ]
+}

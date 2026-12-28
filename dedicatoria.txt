@@ -1,0 +1,2 @@
+# Dedicatoria de la pantalla de FIN. Escribe aquí debajo una o dos líneas y guarda el archivo.
+# Las líneas que empiezan por # no salen. Si no escribes nada, la pantalla de FIN sale sin dedicatoria.

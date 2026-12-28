@@ -1,0 +1,65 @@
+/* Durante una cinemática desaparece todo lo del juego, sea del sistema que sea. */
+body.en-cine > *:not(#lienzo):not(#cine):not(#atribucion):not(#girar):not(script) { display: none !important; }
+body.en-cine #atribucion { opacity: .45; }
+
+#cine { position: fixed; inset: 0; z-index: 15; overflow: hidden; }
+#cine-fundido { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.cine-barra { position: absolute; left: 0; right: 0; height: 9%; background: #000; pointer-events: none; }
+.cine-barra.arriba { top: 0; transform-origin: top; }
+.cine-barra.abajo { bottom: 0; transform-origin: bottom; }
+
+/* El aspecto (letra, colores, botones de ficha y cartelas) sale de la hoja común, interfaz/interfaz.css: aquí van
+   posición y tamaño, y un aspecto de reserva por si la hoja no está (variables con valor por defecto). */
+#cine { font-family: var(--letra, system-ui, sans-serif); color: var(--crema, #fff); }
+#cine-sub { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(78%, 700px); text-align: center; pointer-events: none; background: #2e2420d9; border: 2px solid var(--tinta, #2b1f1a); border-radius: 12px; padding: 5px 14px 6px; }
+#cine-sub p { font-size: clamp(15px, 4.4vh, 21px); line-height: 1.28; text-wrap: balance; }
+#cine-sub b { margin-right: .5em; font-weight: 800; }
+#cine-sub small { display: block; font-size: clamp(12px, 3.3vh, 15px); opacity: .8; font-style: italic; margin-top: 2px; }
+
+#cine-titulo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; pointer-events: none; text-shadow: 0 2px 12px #000, 0 0 3px #000; }
+#cine-titulo strong { font-family: var(--letra-pintada, inherit); font-weight: 400; font-size: clamp(30px, 12vh, 60px); letter-spacing: .04em; text-transform: uppercase; color: var(--crema, #fff); }
+#cine-titulo span { font-size: clamp(13px, 4vh, 18px); opacity: .9; }
+#cine-rotulo { position: absolute; right: calc(14px + env(safe-area-inset-right)); top: 24%; max-width: 46%; background: #2e2420ee; border-radius: 10px; padding: 4px 8px; font-size: 14px; line-height: 1.3; pointer-events: none; }
+
+/* Los botones son `ui-boton` de la hoja común: aquí no se les pone fondo, borde ni color (una regla por id le ganaría a la hoja). */
+#cine button { position: absolute; font-size: 12px; cursor: pointer; touch-action: none; }
+#cine-saltar { right: calc(10px + env(safe-area-inset-right)); top: calc(4px + env(safe-area-inset-top)); height: 36px; padding: 0 8px; overflow: hidden; }
+#cine-saltar i { position: absolute; left: 0; bottom: 0; height: 5px; width: 0; background: var(--teja, #e8a11c); border-radius: 3px; }
+#cine-saltar span { position: relative; }
+#cine-pausa { right: calc(176px + env(safe-area-inset-right)); top: calc(4px + env(safe-area-inset-top)); width: 46px; height: 36px; padding: 0; }
+#cine-trad { left: calc(10px + env(safe-area-inset-left)); top: calc(4px + env(safe-area-inset-top)); height: 36px; padding: 0 8px; }
+#cine-velo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--letra-pintada, inherit); font-size: 30px; letter-spacing: .06em; background: #2e242080; pointer-events: none; }
+
+#cine-autor { position: absolute; left: 8px; right: 8px; bottom: 6px; pointer-events: none; }
+#cine-autor > * { pointer-events: auto; }
+#cine-autor pre { font: 10px/1.35 monospace; background: #000b; padding: 4px 8px; border-radius: 6px; width: max-content; pointer-events: none; }
+#cine-autor input { width: 100%; }
+#cine-autor div { display: flex; gap: 4px; flex-wrap: wrap; }
+#cine-autor button { position: static !important; padding: 4px 9px; }
+#cine.autor #cine-sub { bottom: 118px; }
+
+#cine-b-juego { position: fixed; right: calc(10px + env(safe-area-inset-right)); top: calc(56px + env(safe-area-inset-top)); width: 38px; height: 38px; font-size: 16px; z-index: 2; }
+.en-vehiculo #cine-b-juego { display: none; }
+#cine-b-inicio { background: transparent; color: #fff; border: 1px solid #fff8; border-radius: 30px; padding: 5px 20px; font: 600 13px system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+
+#cine-galeria { position: fixed; inset: 0; z-index: 16; background: #0b0d12d8; display: flex; align-items: center; justify-content: center; }
+#cine-galeria .caja { width: min(520px, 92vw); max-height: 92vh; overflow-y: auto; touch-action: pan-y; background: #1d2130; border-radius: 14px; padding: 12px 16px; }
+#cine-galeria header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+#cine-galeria ul { list-style: none; }
+#cine-galeria li { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #fff2; padding: 6px 0; }
+#cine-galeria small { opacity: .7; font-size: 11px; text-align: right; }
+#cine-galeria button { background: #ffd34d; color: #2a1c05; border: 0; border-radius: 20px; padding: 7px 14px; font: 700 13px system-ui, sans-serif; cursor: pointer; }
+#cine-galeria header button { background: #fff2; color: #fff; }
+#cine-galeria h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin: 8px 0 4px; }
+#cine-galeria p { font-size: 13px; opacity: .85; padding: 4px 0; }
+#cine-galeria .pie { font-size: 11px; opacity: .6; }
+
+/* Audio del móvil del juego (js/cine/movil.js): cartela con el subtítulo, por encima de cualquier panel. */
+#cine-movil { position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40; box-sizing: border-box; width: min(82vw, 560px); padding: 2px 46px 6px 8px; text-align: left; white-space: normal !important; background: #2e2420ee; border-radius: 10px; color: var(--crema, #fff); font-family: var(--letra, system-ui, sans-serif); }
+#cine-movil small { display: block; font-size: 11px; opacity: .75; letter-spacing: .04em; }
+#cine-movil p { font-size: clamp(14px, 4vh, 18px); line-height: 1.28; text-wrap: balance; }
+#cine-movil b { margin-right: .5em; font-weight: 800; }
+#cine-movil em { display: block; font-size: 12px; opacity: .8; margin-top: 2px; }
+#cine-movil i { display: block; height: 3px; width: 0; margin-top: 5px; background: var(--mostaza, #e9a820); border-radius: 2px; }
+#cine-movil button { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 38px; height: 34px; padding: 0; font-size: 13px; cursor: pointer; touch-action: manipulation; }
+body.en-cine #cine-movil { display: none !important; }

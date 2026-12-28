@@ -1,0 +1,107 @@
+{
+ "cinta-bs4": {
+  "titulo": "Cinta vint-i-set",
+  "mision": "BS-4",
+  "tipo": "cinta",
+  "pistas": [
+   {
+    "clave": "cinta-1-nome",
+    "quien": "nome",
+    "idioma": "ca",
+    "texto": "Cinta vint-i-set. Dimarts. Recompte.",
+    "trad": {
+     "es": "Cinta veintisiete. Martes. Recuento."
+    },
+    "archivo": "cinta-1-nome.mp3",
+    "dur": 4.3
+   },
+   {
+    "clave": "cinta-2-nome",
+    "quien": "nome",
+    "idioma": "ca",
+    "texto": "Un pot... dos pots... tres... quatre...",
+    "trad": {
+     "es": "Un bote... dos botes... tres... cuatro..."
+    },
+    "archivo": "cinta-2-nome.mp3",
+    "dur": 4.85
+   },
+   {
+    "clave": "cinta-5-smau",
+    "quien": "smau",
+    "fondo": true,
+    "texto": "Sí, soy yo. A las doce y media. Ni antes ni después.",
+    "archivo": "cinta-5-smau.mp3",
+    "dur": 4.37
+   },
+   {
+    "clave": "cinta-6-smau",
+    "quien": "smau",
+    "fondo": true,
+    "texto": "La puerta de atrás no cierra, agente. Se lo digo como buen ciudadano.",
+    "archivo": "cinta-6-smau.mp3",
+    "dur": 4.3
+   },
+   {
+    "clave": "cinta-3-nome",
+    "quien": "nome",
+    "idioma": "ca",
+    "texto": "No em parlis. Espera, que torno a començar.",
+    "trad": {
+     "es": "No me hables. Espera, que vuelvo a empezar."
+    },
+    "archivo": "cinta-3-nome.mp3",
+    "dur": 3.09
+   },
+   {
+    "clave": "cinta-7-smau",
+    "quien": "smau",
+    "fondo": true,
+    "texto": "Tú tranquilo, que lo de después está hablado.",
+    "archivo": "cinta-7-smau.mp3",
+    "dur": 2.89
+   },
+   {
+    "clave": "cinta-4-nome",
+    "quien": "nome",
+    "idioma": "ca",
+    "texto": "Trenta-nou... quaranta... quaranta-un... quaranta-dos.",
+    "trad": {
+     "es": "Treinta y nueve... cuarenta... cuarenta y uno... cuarenta y dos."
+    },
+    "archivo": "cinta-4-nome.mp3",
+    "dur": 5.28
+   }
+  ]
+ },
+ "nota-iii1": {
+  "titulo": "Nota de voz de SMAU",
+  "mision": "III-1",
+  "tipo": "nota",
+  "pestana": "Lo de SMAU",
+  "pistas": [
+   {
+    "clave": "nota-iii1-smau",
+    "quien": "smau",
+    "texto": "Primo, ¿todo bien por la viña? Yo rezando por ti. Si necesitas algo, me dices. Que para eso estamos.",
+    "archivo": "nota-iii1-smau.mp3",
+    "dur": 6.91
+   }
+  ]
+ },
+ "nota-iii6": {
+  "titulo": "Nota de voz de SMAU",
+  "mision": "III-6",
+  "tipo": "nota",
+  "pestana": "Lo de SMAU",
+  "pistas": [
+   {
+    "clave": "nota-iii6-smau",
+    "quien": "smau",
+    "texto": "Ya no hace falta que te lo creas.",
+    "archivo": "nota-iii6-smau.mp3",
+    "dur": 2.12
+   }
+  ]
+ }
+}

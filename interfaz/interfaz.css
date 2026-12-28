@@ -1,0 +1,495 @@
+/* L'ARBRONX · hoja común de la interfaz («ficha de juguete y rótulo de pueblo»).
+   Cómo usarla desde un sistema nuevo: SISTEMAS.md, sección «Interfaz».
+
+   Cada sistema sigue poniendo en su módulo la posición y el comportamiento de lo suyo; el aspecto
+   se decide aquí. Las reglas empiezan por «html body» para ganar a las de los módulos, que se
+   inyectan después que esta hoja. !important solo donde el módulo usa estilo en línea o donde la
+   ficha redonda tiene que ganar a la regla por id de cualquier sistema. */
+
+@font-face { font-family: 'Arbronx'; src: url(fuentes/Rubik-Regular.ttf) format('truetype'); font-weight: 100 500; font-display: swap; }
+@font-face { font-family: 'Arbronx'; src: url(fuentes/Rubik-Bold.ttf) format('truetype'); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: 'Arbronx Pintada'; src: url(fuentes/permanent-marker-400.woff2) format('woff2'); font-display: swap; }
+
+:root {
+  --tinta: #2b1f1a;
+  --noche: #2e2420;
+  --crema: #f4e8cf;
+  --crema-2: #e9d9b6;
+  --teja: #b5522f;
+  --mostaza: #e9a820;
+  --petroleo: #2f6f73;
+  --verde: #3e8e5a;
+  --azul: #3b6fb5;
+  --rosa: #d8648f;
+  --rojo: #c4392f;
+  --linea: #2b1f1a2e;
+  --letra: 'Arbronx', system-ui, -apple-system, sans-serif;
+  --letra-pintada: 'Arbronx Pintada', 'Arbronx', system-ui, sans-serif;
+  --sombra: 0 3px 0 #2b1f1a66;
+
+  /* Plantillas y sus cortes (ver img/LEEME.md). */
+  --p-barra: url(img/boton-barra.png);
+  --p-barra-on: url(img/boton-barra-activo.png);
+  --p-panel: url(img/panel.png);
+  --p-pestana: url(img/pestana.png);
+  --p-pestana-on: url(img/pestana-activa.png);
+  --p-marcador: url(img/marcador.png);
+  --p-canal: url(img/barra-marco.png);
+  --p-aviso: url(img/aviso.png);
+  --p-rotulo: url(img/rotulo.png);
+  --c-barra: 39 41 39 41;
+  --c-panel: 30;
+  --c-pestana: 23 23 8 23;
+  --c-marcador: 39;
+  --c-canal: 19 24;
+  --c-aviso: 20;
+  --c-rotulo: 16;
+}
+
+html body { font-family: var(--letra); }
+html body button, html body select, html body input, html body textarea { font-family: var(--letra); }
+
+/* ==================== Componentes ==================== */
+
+/* Ficha redonda (rombo y mandos de conducción). El color se elige con --ficha y --ficha-p. */
+html body .boton, html body #mi-boton, html body .ui-ficha {
+  --ficha: url(img/boton-redondo.png);
+  --ficha-p: url(img/boton-redondo-pulsado.png);
+  background: var(--ficha) center / 100% 100% no-repeat !important;
+  border: 0 !important;
+  border-radius: 50%;
+  padding: 0 4px 6px;
+  color: var(--tinta);
+  font-family: var(--letra);
+  font-weight: 800;
+  line-height: 1.05;
+  text-shadow: none;
+}
+html body .boton.pulsado, html body .boton:active, html body #mi-boton:active, html body .ui-ficha:active {
+  --ficha: var(--ficha-p);
+  padding: 4px 4px 0;
+}
+html body .ui-ficha.verde, html body #b-accion { --ficha: url(img/boton-redondo-verde.png); --ficha-p: url(img/boton-redondo-verde-pulsado.png); }
+html body .ui-ficha.azul, html body #b-correr, html body #b-gas { --ficha: url(img/boton-redondo-azul.png); --ficha-p: url(img/boton-redondo-azul-pulsado.png); }
+html body .ui-ficha.rosa, html body #m-pegar, html body #b-freno { --ficha: url(img/boton-redondo-rosa.png); --ficha-p: url(img/boton-redondo-rosa-pulsado.png); }
+html body .ui-ficha.rojo, html body #f-mano { --ficha: url(img/boton-redondo-rojo.png); --ficha-p: url(img/boton-redondo-rojo-pulsado.png); }
+html body .ui-ficha.mostaza, html body #d-ctx, html body #mi-boton, html body #t-reparar { --ficha: url(img/boton-redondo-mostaza.png); --ficha-p: url(img/boton-redondo-mostaza-pulsado.png); }
+/* Pulsado: hay que repetirlo tras los colores, que si no le ganan. */
+html body #b-accion.pulsado, html body #b-accion:active { --ficha: url(img/boton-redondo-verde-pulsado.png); }
+html body #b-correr.pulsado, html body #b-correr:active, html body #b-gas.pulsado, html body #b-gas:active { --ficha: url(img/boton-redondo-azul-pulsado.png); }
+html body #m-pegar.pulsado, html body #m-pegar:active, html body #b-freno.pulsado, html body #b-freno:active { --ficha: url(img/boton-redondo-rosa-pulsado.png); }
+html body #f-mano.pulsado, html body #f-mano:active { --ficha: url(img/boton-redondo-rojo-pulsado.png); }
+html body #d-ctx.pulsado, html body #d-ctx:active, html body #mi-boton:active, html body #t-reparar.pulsado, html body #t-reparar:active { --ficha: url(img/boton-redondo-mostaza-pulsado.png); }
+/* Sobre color, letra blanca con contorno de tinta. */
+html body #b-accion, html body #b-correr, html body #b-gas, html body #b-freno, html body #f-mano, html body #m-pegar, html body .ui-ficha.verde, html body .ui-ficha.azul, html body .ui-ficha.rosa, html body .ui-ficha.rojo {
+  color: #fff;
+  text-shadow: 0 1.5px 0 var(--tinta), 1px 0 0 var(--tinta), -1px 0 0 var(--tinta), 0 -1px 0 var(--tinta);
+}
+
+/* Botón rectangular (barra, menús, hojas). */
+html body #m-barra button, html body .m-menu button, html body #d-panel button, html body .d-hoja button,
+html body .mi-panel button, html body #mi-b-movil, html body #f-ajustes button, html body #partidas button,
+html body #b-partidas, html body #cine-b-inicio, html body #cine-galeria button, html body #carga-aviso button, html body .ui-boton {
+  background: none;
+  border: 9px solid transparent;
+  border-image: var(--p-barra) var(--c-barra) fill / 12px / 0 stretch;
+  border-radius: 0;
+  color: var(--tinta);
+  font-family: var(--letra);
+  font-weight: 700;
+  text-shadow: none;
+}
+html body #m-barra button.abierto, html body #m-barra button:active, html body .m-menu button:active,
+html body #d-panel button:active, html body .d-hoja button:active, html body .d-hoja button.fuerte,
+html body .mi-panel button:active, html body .mi-panel button.mi-primario, html body .mi-panel button.mi-soplo,
+html body #f-ajustes button:active, html body #partidas button.principal, html body #partidas button:active,
+html body #cine-galeria li button, html body #carga-aviso button, html body .ui-boton.activo, html body .ui-boton:active {
+  border-image-source: var(--p-barra-on);
+  background: none;
+  border-color: transparent;
+  color: var(--tinta);
+  box-shadow: none;
+}
+html body #d-panel button:disabled, html body .d-hoja button:disabled, html body .mi-panel button:disabled, html body .ui-boton:disabled { opacity: .45; }
+
+/* Tarjeta de menú. */
+html body .m-menu, html body #d-panel, html body .d-hoja, html body .mi-panel, html body #son-caja,
+html body #f-ajustes, html body #cine-galeria .caja, html body #partidas .fila, html body .ui-panel {
+  background: none;
+  border: 14px solid transparent;
+  border-image: var(--p-panel) var(--c-panel) fill / 15px / 0 stretch;
+  border-radius: 0;
+  color: var(--tinta);
+  font-family: var(--letra);
+  text-shadow: none;
+}
+
+/* Cartela oscura para avisos cortos. */
+html body #m-aviso, html body #d-aviso, html body #son-nombre, html body #guardando, html body #mi-ayuda, html body .ui-aviso {
+  background: none !important;
+  border: 8px solid transparent;
+  border-image: var(--p-aviso) var(--c-aviso) fill / 11px / 0 stretch;
+  border-radius: 0 !important;
+  color: var(--crema) !important;
+  font-family: var(--letra);
+  font-weight: 600;
+  padding: 0 8px !important;
+  line-height: 1.3;
+}
+
+/* ==================== Mundo: minimapa, calle, rótulos, joystick ==================== */
+
+html body #minimapa { border: 3px solid var(--crema); box-shadow: 0 0 0 3px var(--tinta), 0 5px 0 3px #2b1f1a99; }
+html body #lugar { bottom: calc(15px + env(safe-area-inset-bottom)); }
+html body #calle { font-size: 14px; font-weight: 700; }
+html body #distrito { font-weight: 600; }
+html body #joy-base { border: 3px solid #f4e8cfd9; background: #2b1f1a40; box-shadow: 0 0 0 2px #2b1f1a80; }
+html body #joy-palanca { background: url(img/boton-redondo.png) center / 100% 100% no-repeat; }
+
+html body .rotulo, html body .d-rot {
+  font-family: var(--letra);
+  font-weight: 600;
+  color: var(--tinta);
+  background: var(--crema);
+  border: 1.5px solid var(--tinta);
+  border-radius: 4px;
+  padding: 1px 6px;
+  text-shadow: none;
+}
+html body .rotulo.hito {
+  background: none;
+  border: 6px solid transparent;
+  border-image: var(--p-rotulo) var(--c-rotulo) fill / 8px / 0 stretch;
+  border-radius: 0;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 800;
+}
+html body .d-rot { border-color: var(--tinta); box-shadow: inset 0 -3px 0 var(--c, var(--teja)); padding: 1px 6px 3px; }
+html body .d-rot.punto { border-style: dashed; opacity: .92; }
+html body .d-rot.cli { border: 2px solid var(--tinta); border-radius: 50%; background: var(--c); box-shadow: none; padding: 0; width: 12px; height: 12px; }
+html body .d-rot.cli.cerca { border-radius: 4px; background: var(--mostaza); width: auto; height: auto; padding: 2px 7px; }
+
+/* ==================== Mandos de conducción y velocidad ==================== */
+
+html body #f-volante { border-color: var(--tinta); background: #f4e8cfb3; }
+html body #f-volante i b, html body #f-volante b { background: url(img/boton-redondo-mostaza.png) center / 100% 100% no-repeat; border: 0; }
+
+html body #velocidad {
+  right: calc(10px + env(safe-area-inset-right));
+  top: calc(6px + env(safe-area-inset-top));
+  min-width: 108px;
+  border: 8px solid transparent;
+  border-image: var(--p-marcador) var(--c-marcador) fill / 11px / 0 stretch;
+  padding: 0 4px;
+  color: var(--crema);
+  text-shadow: none;
+  font-size: 11px;
+  line-height: 1.1;
+  text-align: center;
+}
+html body #kmh { font-size: 26px; font-weight: 800; }
+html body #tipo-veh { font-size: 10px; max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ==================== Barra, menús y paneles de mandos, sonido y física ==================== */
+
+html body #m-barra { gap: 6px; }
+html body #m-barra button { height: 38px; padding: 0 7px 2px; font-size: 13px; }
+html body .m-menu { min-width: 208px; padding: 0; gap: 5px; }
+html body .m-menu button { font-size: 14px; padding: 2px 6px 4px; }
+html body .m-menu button small, html body .mi-panel button small, html body .d-hoja button small, html body #d-panel button small { opacity: .8; font-weight: 500; }
+
+html body #son-caja, html body #f-ajustes { padding: 0 2px; font-size: 12px; }
+html body #son-caja label { margin: 3px 0; font-weight: 600; }
+html body #son-caja input { accent-color: var(--teja); }
+html body #son-caja select { background: var(--crema); color: var(--tinta); border: 2px solid var(--tinta); border-radius: 6px; font-weight: 600; }
+html body #son-vib { border-top: 1.5px solid var(--linea); }
+html body #f-ajustes { display: flex; flex-direction: column; gap: 5px; position: fixed; overflow: auto; width: 214px; }
+html body #f-ajustes button { font-size: 13px; padding: 2px 6px 4px; text-align: left; margin: 0; }
+
+/* ==================== Avisos ==================== */
+
+html body #m-aviso, html body #son-nombre { font-size: 13px; }
+html body #d-aviso { font-size: 13px; }
+/* Con un diálogo abierto abajo, el aviso sube para no taparlo. */
+html body:has(#mi-boca:not([hidden])) #d-aviso { bottom: calc(150px + env(safe-area-inset-bottom)); }
+/* «Guardando»: una chapita bajo el minimapa, donde no pisa ningún botón. */
+html body #guardando {
+  left: calc(75px + env(safe-area-inset-left)) !important;
+  top: calc(120px + env(safe-area-inset-top)) !important;
+  font-size: 10px !important;
+  white-space: nowrap;
+}
+
+/* ==================== Negocio (dealing) ==================== */
+
+html body #d-chip, html body #d-ojo {
+  background: none;
+  border: 8px solid transparent;
+  border-image: var(--p-marcador) var(--c-marcador) fill / 11px / 0 stretch;
+  border-radius: 0;
+  padding: 0 4px;
+  color: var(--crema);
+  font-family: var(--letra);
+}
+html body #d-chip { font-size: 13px; font-weight: 700; line-height: 1.3; }
+html body #d-chip .l { color: #a9e6b4; }
+html body #d-chip .s { color: #ffc28a; }
+html body #d-chip small { font-size: 11px; font-weight: 500; }
+html body #d-chip.pulso { background: none; filter: brightness(1.5) saturate(1.6); }
+html body.en-vehiculo #d-chip { top: calc(68px + env(safe-area-inset-top)); }
+html body #d-ojo { width: 146px; font-size: 11px; padding: 0 2px 1px; top: calc(62px + env(safe-area-inset-top)); }
+html body.en-vehiculo #d-ojo { top: calc(122px + env(safe-area-inset-top)); }
+html body #d-ojo i {
+  height: 12px;
+  margin-top: 1px;
+  background: none;
+  border: 3px solid transparent;
+  border-image: var(--p-canal) var(--c-canal) fill / 4px / 0 stretch;
+  border-radius: 0;
+}
+html body #d-ojo b { background: var(--rojo); border-radius: 3px; }
+
+html body #d-panel { padding: 0 2px; font-size: 13px; }
+html body #d-panel h3, html body .d-hoja h3 { font-size: 15px; font-weight: 800; color: var(--teja); }
+html body .d-sub, html body .d-nota { opacity: 1; color: #6a574a; }
+html body .d-nota.d-baja, html body .d-baja { color: var(--rojo); font-weight: 600; }
+html body .d-fila { border-top: 1.5px solid var(--linea); }
+html body .d-fila small { opacity: .75; }
+html body .d-tabla td, html body .d-tabla th { border-top: 1.5px solid var(--linea); padding: 1px 4px; }
+html body .d-tabla th { font-weight: 800; }
+html body .d-col h4 { opacity: 1; color: var(--petroleo); }
+html body .d-cita { font-weight: 600; }
+html body .d-tabs { gap: 3px; margin: 4px 0 6px; border-bottom: 2.5px solid var(--tinta); }
+html body #d-panel .d-tabs button {
+  border-width: 9px 9px 5px;
+  border-image: var(--p-pestana) var(--c-pestana) fill / 11px 11px 6px / 0 stretch;
+  min-height: 34px;
+  padding: 0 2px;
+}
+html body #d-panel .d-tabs button.activa { border-image-source: var(--p-pestana-on); background: none; border-color: transparent; }
+html body .d-hoja { padding: 0 4px; }
+html body #d-panel button, html body .d-hoja button { padding: 0 4px 2px; min-height: 36px; font-size: 13px; }
+
+/* ==================== Misiones ==================== */
+
+html body #mi { font-family: var(--letra); }
+html body #mi-obj, html body #mi-msg, html body #mi-boca, html body #mi-cumplida {
+  background: none;
+  border: 10px solid transparent;
+  border-image: var(--p-panel) var(--c-panel) fill / 15px / 0 stretch;
+  border-radius: 0;
+  color: var(--tinta);
+  text-shadow: none;
+}
+html body #mi-obj { padding: 0 2px; box-shadow: none; width: min(310px, 40vw); }
+/* Con un mensaje en pantalla, «Misión cumplida» baja para no taparlo. */
+html body:has(#mi-msg:not([hidden])) #mi-cumplida { top: auto; bottom: calc(96px + env(safe-area-inset-bottom)); }
+html body #mi-obj small { color: var(--teja); opacity: 1; font-weight: 700; }
+html body #mi-obj b { font-weight: 700; }
+html body #mi-obj i { opacity: .8; }
+html body #mi-boton { font-size: 12px; }
+html body #mi-b-movil { padding: 0; width: 38px; height: 38px; border-width: 6px; }
+html body #mi-cont span { background: var(--noche); color: var(--crema); border: 1.5px solid var(--crema); border-radius: 5px; box-shadow: 0 0 0 1.5px var(--tinta); }
+html body #mi-cont span.alerta { background: var(--rojo); }
+html body #mi-ayuda { font-size: 12px; max-width: min(30vw, 320px); }
+html body #mi-msg { padding: 0 4px; font-size: 13px; box-shadow: none; }
+html body #mi-msg b { color: var(--verde); opacity: 1; font-weight: 800; }
+html body #mi-boca { padding: 0 6px; }
+html body #mi-boca b { color: var(--teja); font-weight: 800; font-size: 13px; }
+html body #mi-boca em { right: 4px; bottom: -2px; opacity: .7; }
+html body .mi-panel { padding: 0 4px; }
+html body .mi-panel h3 { color: var(--teja); font-weight: 800; }
+html body .mi-panel button { padding: 2px 8px 4px; }
+html body .mi-panel button.mi-soplo { filter: brightness(1.08) drop-shadow(0 0 4px var(--mostaza)); }
+html body .mi-panel .mi-compas { width: 92px; height: 92px; border: 0 !important; border-image: none; background: url(img/boton-redondo-rojo.png) center / 100% 100% no-repeat !important; color: #fff; padding: 0 0 8px; }
+html body .mi-panel .mi-compas.mi-ahora { background-image: url(img/boton-redondo-mostaza.png) !important; }
+html body .mi-lienzo { border: 2.5px solid var(--tinta); }
+html body #mi-movil dt { opacity: .75; }
+html body #mi-movil h4 { color: var(--petroleo); opacity: 1; }
+html body #mi-fallo h3 { color: var(--rojo); }
+html body #mi-cumplida { padding: 0 8px; }
+html body #mi-cumplida small { color: var(--verde); font-weight: 800; opacity: 1; }
+html body #mi-titulo strong { font-family: var(--letra-pintada); font-weight: 400; color: var(--crema); text-shadow: 0 4px 0 var(--tinta); }
+html body #mi-fundido { font-family: var(--letra); }
+
+/* En el coche la esquina de arriba a la derecha está ocupada: ayuda y mensajes pasan junto a ella. */
+html body:has(#d-ojo:not([hidden])) #mi-ayuda { top: calc(104px + env(safe-area-inset-top)); }
+html body:has(#d-ojo:not([hidden])) #mi-msg { top: calc(146px + env(safe-area-inset-top)); right: calc(86px + env(safe-area-inset-right)); }
+html body.en-vehiculo #mi-ayuda { right: calc(230px + env(safe-area-inset-right)); top: calc(54px + env(safe-area-inset-top)); max-width: min(34vw, 300px); }
+html body.en-vehiculo #mi-msg { right: calc(230px + env(safe-area-inset-right)); top: calc(108px + env(safe-area-inset-top)); max-width: 230px; }
+
+/* ==================== Portada, partidas, galería y avisos a pantalla completa ==================== */
+
+html body #inicio { background: linear-gradient(#23304fdd, #7a3b22ee); gap: 10px; }
+html body #inicio h1 { font-family: var(--letra-pintada); font-weight: 400; color: var(--mostaza); text-shadow: 0 3px 0 var(--tinta), 3px 0 0 var(--tinta), -3px 0 0 var(--tinta), 0 -3px 0 var(--tinta), 0 8px 0 #2b1f1a99; letter-spacing: .02em; line-height: 1.1; }
+html body #inicio h2 { color: var(--crema); font-weight: 600; opacity: 1; }
+html body #inicio p { color: var(--crema); opacity: .95; }
+html body #b-jugar {
+  background: none;
+  border: 12px solid transparent;
+  border-image: var(--p-barra-on) var(--c-barra) fill / 17px / 0 stretch;
+  border-radius: 0;
+  color: var(--tinta);
+  font-weight: 800;
+  padding: 0 40px 4px;
+  line-height: 1.5;
+}
+html body #b-partidas, html body #cine-b-inicio { padding: 0 16px 2px; border-width: 8px; font-size: 13px; line-height: 1.4; }
+html body #carga-barra { height: 14px !important; background: none !important; border: 3px solid transparent; border-image: var(--p-canal) var(--c-canal) fill / 5px / 0 stretch; border-radius: 0 !important; }
+html body #carga-barra > div { background: var(--mostaza) !important; border-radius: 3px; }
+html body #carga-calidad { color: var(--crema); font-weight: 600; opacity: 1 !important; }
+html body #carga-calidad select { background: var(--crema) !important; color: var(--tinta) !important; border: 2px solid var(--tinta) !important; box-shadow: var(--sombra); font-weight: 600; }
+html body #aviso-partida { color: #ffd9a0; }
+html body #girar { background: var(--noche); color: var(--crema); }
+html body #carga-aviso { background: #2e2420ee !important; color: var(--crema) !important; font-family: var(--letra) !important; }
+html body #carga-aviso button { background: none !important; border: 9px solid transparent !important; border-image: var(--p-barra-on) var(--c-barra) fill / 13px / 0 stretch !important; border-radius: 0 !important; font-family: var(--letra) !important; }
+
+html body #partidas { background: #2e2420fa; color: var(--crema); }
+html body #partidas header b { font-family: var(--letra-pintada); font-weight: 400; font-size: 22px; color: var(--mostaza); }
+html body #partidas .fila { padding: 0 4px; border-width: 10px; border-image-width: 13px; }
+html body #partidas button { font-size: 13px; padding: 0 6px 2px; min-height: 36px; }
+html body #partidas button.seguro { color: var(--rojo); }
+html body #partidas textarea { background: var(--crema); color: var(--tinta); border: 2px solid var(--tinta); }
+html body #partidas .msg { color: #ffd9a0; }
+
+html body #cine-galeria { background: #2e2420e6; }
+html body #cine-galeria .caja { padding: 0 6px; }
+html body #cine-galeria h3 { color: var(--teja); }
+html body #cine-galeria li { border-top: 1.5px solid var(--linea); }
+html body #cine-galeria h4, html body #cine-galeria small { opacity: .8; }
+html body #cine-galeria button { padding: 0 8px 2px; border-width: 8px; }
+
+/* Pantallas estrechas: «Calidad» sube para no montarse con los créditos de la portada. */
+@media (max-width: 720px) {
+  html body #carga-calidad { bottom: auto !important; top: calc(10px + env(safe-area-inset-top)); }
+}
+
+/* Pantallas bajas (móviles pequeños). */
+@media (max-height: 360px) {
+  html body #guardando { left: calc(62px + env(safe-area-inset-left)) !important; top: calc(94px + env(safe-area-inset-top)) !important; }
+  html body #inicio { gap: 6px; }
+}
+
+/* ---------- Páginas (interfaz/paginas.js): pocas cosas a la vez ---------- */
+html body .ui-fuera { display: none !important; }
+html body .ui-pags { display: flex; align-items: center; justify-content: center; gap: 12px; flex: none; margin: 4px 0 2px; font-family: var(--letra); font-size: 13px; font-weight: 800; color: var(--tinta); }
+html body .ui-pags span { min-width: 56px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+html body .ui-pags button.ui-pag { width: 46px; min-width: 46px; min-height: 36px; padding: 0 0 3px; text-align: center; font: 800 22px/1 var(--letra); }
+html body #partidas .ui-pags { color: var(--crema); }
+html body #partidas .ui-pags button.ui-pag, html body #cine-galeria .ui-pags button.ui-pag, html body #son-caja .ui-pags button.ui-pag { color: var(--tinta); background: var(--crema); border: 2px solid var(--tinta); border-bottom-width: 4px; border-radius: 9px; }
+html body #cine-galeria .ui-pags { color: inherit; }
+/* La vibración, a dos columnas para que quepa sin desplazar. */
+html body #son-caja #son-vib { column-count: 2; column-gap: 12px; }
+html body #son-caja #son-vib > h4, html body #son-caja #son-vib > h3 { column-span: all; }
+/* En la página «Se compra», el rótulo «Se paga» de la cabecera sobra. */
+html body .d-tabla:has(tr:nth-child(2).ui-fuera) tr:first-child th:first-child { visibility: hidden; }
+
+/* Relleno crema por debajo de la plantilla: tapa la línea fina que se veía entre sus trozos al escalar. */
+html body .m-menu, html body #d-panel, html body .d-hoja, html body .mi-panel, html body #son-caja,
+html body #f-ajustes, html body #cine-galeria .caja, html body #partidas .fila, html body .ui-panel,
+html body #mi-boca, html body #mi-obj, html body #mi-msg, html body #mi-cumplida {
+  background: linear-gradient(var(--crema), var(--crema)) center / calc(100% - 14px) calc(100% - 14px) no-repeat border-box;
+}
+/* Los botones redondos quedan por encima de los rótulos del mundo (clientes), no al revés. */
+html body .boton { z-index: 2; }
+
+/* ==================== Pantalla de juego ligera (criterio del autor: se juega en un móvil) ==================== */
+html body #minimapa { width: 104px; height: 104px; }
+html body #m-barra, html body .m-menu, html body #d-panel, html body #son-caja, html body #f-ajustes, html body #mi-obj { left: calc(124px + env(safe-area-inset-left)); }
+html body #f-ajustes { left: calc(124px + env(safe-area-inset-left)); right: auto; }
+/* Barra: tres iconos. El texto sigue en el botón (lectores de pantalla y pruebas), solo que no se pinta. */
+html body #m-barra button { width: 46px; min-width: 46px; height: 40px; padding: 0 0 3px; font-size: 0; display: flex; align-items: center; justify-content: center; }
+html body #m-barra button::before { content: ''; width: 20px; height: 20px; background-position: center; background-size: contain; background-repeat: no-repeat; }
+html body #m-b-acciones::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232b1f1a%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M13%202%204%2014h6l-1%208%2010-13h-6z%27/%3E%3C/svg%3E"); }
+html body #m-b-opciones::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232b1f1a%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%273.2%27/%3E%3Cpath%20d%3D%27M12%202v3M12%2019v3M2%2012h3M19%2012h3M5%205l2.1%202.1M16.9%2016.9%2019%2019M5%2019l2.1-2.1M16.9%207.1%2019%205%27/%3E%3C/svg%3E"); }
+html body #m-b-negocio::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232b1f1a%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%208h12l1.5%2013h-15z%27/%3E%3Cpath%20d%3D%27M9%2010V6a3%203%200%200%201%206%200v4%27/%3E%3C/svg%3E"); }
+/* Dinero en una línea; «Encima» ya se ve en Negocio → Llevo. */
+html body #d-chip { font-size: 11px; line-height: 1.2; }
+html body #d-chip small { display: none; }
+html body.en-vehiculo #d-chip { top: calc(50px + env(safe-area-inset-top)); }
+html body #d-ojo { width: 108px; font-size: 9px; top: calc(46px + env(safe-area-inset-top)); }
+html body.en-vehiculo #d-ojo { top: calc(88px + env(safe-area-inset-top)); }
+html body #velocidad #kmh { font-size: 20px; }
+html body #velocidad #tipo-veh { display: none; }
+/* La calle se anuncia al cambiar y se va (interfaz/ligero.js). */
+html body #lugar { transition: opacity .6s; }
+html body #lugar.ui-reposo { opacity: 0; }
+html body #atribucion { font-size: 8px; opacity: .7; }
+/* Rótulos y avisos, más menudos. */
+html body .rotulo, html body .d-rot { font-size: 10px; }
+html body #mi-obj { width: min(250px, 34vw); font-size: 11px; }
+html body #mi-obj small { display: none; }
+html body #mi-obj b { font-size: 12px; line-height: 1.2; }
+html body #mi-cont { top: calc(120px + env(safe-area-inset-top)); }
+html body #mi-ayuda { font-size: 11px; max-width: min(26vw, 250px); }
+html body #mi-msg { font-size: 11px; max-width: 200px; }
+html body #guardando { left: calc(62px + env(safe-area-inset-left)) !important; top: calc(96px + env(safe-area-inset-top)) !important; font-size: 10px; }
+
+/* ==================== Repaso tras la partida de prueba: toques de 44 px y nada pisándose ==================== */
+html body #m-barra button { width: 54px; min-width: 54px; height: 46px; padding: 2px 0 4px; flex-direction: column; gap: 0; }
+html body #m-barra button::after { content: ''; font-size: 8.5px; line-height: 1.1; font-weight: 800; }
+html body #m-barra #m-b-acciones::after { content: 'Acciones'; }
+html body #m-barra #m-b-opciones::after { content: 'Opciones'; }
+html body #m-barra #m-b-negocio::after { content: 'Negocio'; }
+html body #m-b-opciones::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232b1f1a%27%20stroke-width%3D%272.2%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M19.3%2010.0L22.3%2010.3L22.3%2013.7L19.3%2014.0L18.6%2015.8L20.4%2018.1L18.1%2020.4L15.8%2018.6L14.0%2019.3L13.7%2022.3L10.3%2022.3L10.0%2019.3L8.2%2018.6L5.9%2020.4L3.6%2018.1L5.4%2015.8L4.7%2014.0L1.7%2013.7L1.7%2010.3L4.7%2010.0L5.4%208.2L3.6%205.9L5.9%203.6L8.2%205.4L10.0%204.7L10.3%201.7L13.7%201.7L14.0%204.7L15.8%205.4L18.1%203.6L20.4%205.9L18.6%208.2z%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%273.2%27/%3E%3C/svg%3E"); }
+html body .ui-pags button.ui-pag, html body #d-panel button, html body .d-hoja button, html body #d-panel .d-tabs button,
+html body #partidas button, html body #cine-galeria button, html body #f-ajustes button, html body .m-menu button,
+html body #b-partidas, html body #cine-b-inicio, html body #carga-calidad select, html body .mi-panel button,
+html body .mi-ops.mi-muchas button { min-height: 44px !important; }
+html body #mi-b-movil { width: 44px; height: 44px; }
+
+/* X de los paneles de Opciones (interfaz/paneles.js). */
+html body #ui-x { position: fixed; z-index: 20; width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; background: var(--crema); color: var(--tinta); border: 2.5px solid var(--tinta); border-bottom-width: 5px; border-radius: 11px; font: 800 24px/1 var(--letra); touch-action: manipulation; }
+html body #ui-x[hidden] { display: none; }
+
+/* Sonido: casillas y deslizadores que se aciertan con el pulgar. Dos columnas para no desplazar. */
+html body #son-caja { top: calc(56px + env(safe-area-inset-top)); max-height: calc(100vh - 60px - env(safe-area-inset-bottom)); }
+html body #son-caja:not([hidden]) { display: grid; grid-template-columns: auto auto; column-gap: 14px; align-content: start; }
+html body #son-caja > .ui-pags, html body #son-caja > #son-vib { grid-column: 1 / -1; }
+html body #son-caja label { margin: 0; min-height: 44px; gap: 4px; }
+html body #son-caja label > span { width: 60px; }
+html body #son-caja input[type=range] { -webkit-appearance: none; appearance: none; width: 112px; height: 44px; background: none; margin: 0; touch-action: none; }
+html body #son-caja input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 6px; background: var(--teja); border: 2px solid var(--tinta); }
+html body #son-caja input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--crema); border: 3px solid var(--tinta); }
+html body #son-caja input[type=checkbox] { -webkit-appearance: none; appearance: none; flex: none; width: 44px; height: 44px; margin: 0; background: linear-gradient(var(--crema), var(--crema)) center / 26px 26px no-repeat; position: relative; }
+html body #son-caja input[type=checkbox]::before { content: ''; position: absolute; inset: 9px; border: 2.5px solid var(--tinta); border-radius: 6px; box-sizing: border-box; }
+html body #son-caja input[type=checkbox]:checked::before { background: var(--teja); }
+html body #son-caja input[type=checkbox]:checked::after { content: ''; position: absolute; left: 18px; top: 14px; width: 6px; height: 12px; border: solid var(--crema); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+html body #son-caja #son-vib:not(.ui-fuera) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; border-top: 0; margin: 0; padding: 0; }
+html body #son-caja #son-vib > b { display: none; }
+html body #son-caja #son-vib > div { grid-column: 1 / -1; margin: 0; }
+html body #son-caja #son-vib > div:empty { display: none; }
+html body #son-caja #son-vib label em { font-style: normal; }
+html body #son-caja #son-vib select { min-height: 44px; }
+
+/* Objetivo sin texto (bocadillos, minijuegos, fallo): fuera la barra vacía. */
+html body #mi-obj:has(b:empty) { background: none; border-color: transparent; border-image: none; }
+html body #mi-obj:has(b:empty) > .t { display: none; }
+
+/* Avisos cortos: abajo, sobre el nombre de la calle; arriba pisaban el objetivo. */
+html body #m-aviso { top: auto; bottom: calc(62px + env(safe-area-inset-bottom)); max-width: min(46vw, 360px); width: max-content; white-space: normal; text-align: center; }
+html body:has(#mi-boca:not([hidden])) #m-aviso { bottom: calc(150px + env(safe-area-inset-bottom)); }
+/* En vehículo, la ayuda va arriba, entre la barra y el velocímetro. */
+html body.en-vehiculo #mi-ayuda, html body.en-vehiculo:has(#d-ojo:not([hidden])) #mi-ayuda { left: calc(306px + env(safe-area-inset-left)); right: auto; top: calc(8px + env(safe-area-inset-top)); max-width: calc(100vw - 472px); }
+/* Con el panel de mandos abierto, el objetivo se aparta. */
+html body:has(#f-ajustes) #mi-obj { visibility: hidden; }
+
+/* Reloj bajo el minimapa; «Guardando» a su lado y los contadores debajo. */
+html body #ui-hora { position: fixed; left: calc(12px + env(safe-area-inset-left)); top: calc(120px + env(safe-area-inset-top)); z-index: 4; min-width: 46px; text-align: center; padding: 2px 6px; background: var(--noche); color: var(--crema); border: 1.5px solid var(--crema); border-radius: 6px; box-shadow: 0 0 0 1.5px var(--tinta); font: 800 12px/1.3 var(--letra); font-variant-numeric: tabular-nums; pointer-events: none; }
+html body #ui-hora[hidden] { display: none; }
+html body #guardando { left: calc(12px + env(safe-area-inset-left)) !important; top: calc(144px + env(safe-area-inset-top)) !important; transform: none !important; }
+html body #mi-cont { top: calc(170px + env(safe-area-inset-top)); }
+
+/* Partidas y Galería tapan el juego entero: que no asomen los botones de debajo. */
+html body:has(#partidas, #cine-galeria:not([hidden])) :is(#mi, .boton, #d-ctx, #c-vida, #ui-hora) { visibility: hidden; }
+/* En el móvil sobran las instrucciones de teclado. */
+@media (pointer: coarse) { html body #inicio .teclado { display: none; } }
+/* La barra mide ahora 46 px: lo que cuelga de ella empieza más abajo. */
+html body .m-menu, html body #d-panel, html body #son-caja, html body #f-ajustes, html body #mi-obj { top: calc(60px + env(safe-area-inset-top)); }
+html body .m-menu, html body #d-panel, html body #son-caja { max-height: calc(100vh - 64px - env(safe-area-inset-bottom)); }
+@media (max-width: 760px) {
+  html body.en-vehiculo #mi-ayuda, html body.en-vehiculo:has(#d-ojo:not([hidden])) #mi-ayuda { max-width: calc(100vw - 500px); font-size: 10px; padding: 0 4px; }
+}
+/* La pantalla de FIN va sola: nada de la interfaz por encima del velo. */
+html body:has(#mi-fin:not([hidden])) :is(#m-barra, .m-menu, #d-chip, #d-ojo, #d-ctx, #ui-hora, #ui-x, #minimapa, #velocidad, #lugar, #guardando, #m-aviso, #d-aviso, #p-marca, #c-vida, .boton, .rotulo, .d-rot) { visibility: hidden; }
