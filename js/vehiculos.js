@@ -52,7 +52,7 @@ export class Vehiculo {
     this.humano = false;   // con ayudas
     // Las mallas no se añaden a la escena: llevan posición, giro y visibilidad, y el lote las dibuja todas juntas.
     this.lote = loteDe(escena, material);
-    const { chapa, cristal } = modelo(tipo, color, true);
+    const { chapa, cristal } = modelo(tipo, color, true, true);
     this.malla = new THREE.Mesh(chapa, material);
     this.pieza = this.lote.anadir(this.malla, chapa, cristal);
     if (this.t.remolque) {

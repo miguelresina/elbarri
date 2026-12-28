@@ -14,7 +14,7 @@ export class Jugador {
     this.grupo = new THREE.Group();
     this.cuerpo = new THREE.Mesh(modeloTorso('#b23a30', '#23262e', undefined, true), material);
     this.piernas = [-0.14, 0.14].map(z => {
-      const p = new THREE.Mesh(modeloPierna('#2f3b52'), material);
+      const p = new THREE.Mesh(modeloPierna('#2f3b52',true), material);
       p.position.set(0, 0.86, z);
       p.castShadow = true;
       this.grupo.add(p);

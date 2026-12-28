@@ -37,8 +37,8 @@ function camion(m, k, color, grua) {
 }
 
 /** Con `partes`, { chapa, cristal } (cristal transparente aparte, o null); sin él, una sola geometría opaca. */
-export function modelo(tipo, color, partes = false) {
-  if (tipo === 'ciclomotor' || tipo === 'utilitario' || tipo === 'tractor') return modeloVehiculo(tipo, color, partes);
+export function modelo(tipo, color, partes = false, cerca=false) {
+  if (tipo === 'ciclomotor' || tipo === 'utilitario' || tipo === 'tractor') return modeloVehiculo(tipo, color, partes,cerca);
   if (tipo === 'tractor_remolque') return modeloVehiculo('tractor', color, partes);
   const m = new Malla(), k = partes ? new Malla() : m;
   if (tipo === 'scooter') {
@@ -75,7 +75,7 @@ export function modelo(tipo, color, partes = false) {
     m.caja(0, 0, 0.6, 0.21, 0.09, 0.12, color);
     for (const x of [-0.36, 0.36]) m.caja(x, 0, 0.14, 0.19, 0.11, 0.14, color);
     m.caja(0, 0, 0.5, 0.19, 0.12, 0.125, NEGRO);
-  } else if (tipo === 'berlina') turismo(m, k, color, color, 4.7, false);
+  } else if (tipo === 'berlina') turismo(m, k, color, color, 4.7, false,cerca);
   else if (tipo === 'policia') turismo(m, k, '#f2f4f6', '#f2f4f6', 4.5, true);
   else if (tipo === 'furgoneta') {
     cuatro(m, 1.6, 0.9, 0.36, 0.26);

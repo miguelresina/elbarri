@@ -1,5 +1,9 @@
 // Secciones elípticas en coordenadas Three. Envuelve únicamente las superficies visibles.
 import { Malla } from './geom.js';
+import { figura, pierna, coche, pulir } from './siluetas.js';
+const opciones=new URLSearchParams(typeof location==='undefined'?'':location.search);
+// Los modelos de cerca se activan expresamente en el perfil alto de la prueba.
+export const primerPlano=opciones.get('curvas')==='1' && opciones.get('perfil')==='alto';
 // Solo el visor aislado solicita la versión de exposición.
 let detalle=false;
 export function exposicion(valor){detalle=!!valor;}
@@ -35,22 +39,23 @@ function suavizar(m){
   }
   refs.forEach((v,i)=>{
     const l=Math.hypot(...v)||1;
-    const u=v.map((a,j)=>a/l*.62+.38*m.n[3*i+j]), k=Math.hypot(...u)||1;
+    const u=v.map((a,j)=>a/l*.92+.08*m.n[3*i+j]), k=Math.hypot(...u)||1;
     for(let j=0;j<3;j++)m.n[i*3+j]=u[j]/k;
   });
   return m.geometria();
 }
 export function modeloTorso(ropa,gorra,parte,mochila=false){
+  if(detalle || (primerPlano && mochila))return figura(ropa,gorra,parte,mochila);
   const m=new Malla(), piel='#d89a72', oscuro='#382333';
   // Los perfiles de juego conservan las articulaciones y reducen los anillos intermedios.
   const simplificar=(filas,i)=>detalle?filas:filas.filter((_,k)=>k!==i);
   if(parte!=='cabeza'){
-    perfil(m,simplificar([[.824,.158,.22],[.9,.186,.244],[1.09,.162,.209],[1.32,.192,.261,.008],[1.424,.143,.228],[1.475,.107,.12]],1),ropa,6);
+    perfil(m,simplificar([[.824,.198,.283],[.9,.186,.244],[1.076,.18,.235],[1.303,.188,.256,.008],[1.403,.158,.202],[1.459,.099,.115]],1),ropa,6);
     for(const d of [-1,1]){
-      perfil(m,[[.933,.064,.059,.067,d*.303],[1.118,.096,.073,-.03,d*.316],[1.326,.095,.102,-.017,d*.257],[1.411,.061,.066,0,d*.219]],ropa,detalle?4:3);
-      m.quad([.19,1.22,d*.063+.012],[.19,1.22,d*.063],[.157,1.408,d*.047],[.157,1.408,d*.047+.012],'#ffefd2');
+      perfil(m,[[.933,.064,.059,.067,d*.303],[1.127,.102,.107,-.025,d*.281],[1.314,.115,.118,-.012,d*.218],[1.38,.059,.063,0,d*.181]],ropa,4,false);
+      m.quad([.186,1.22,d*.063+.012],[.186,1.22,d*.063],[.166,1.396,d*.047],[.166,1.396,d*.047+.012],'#ffefd2');
     }
-    perfil(m,[[1.235,.055,.086,-.14],[1.406,.113,.199,-.118],[1.496,.07,.159,-.095]],ropa,detalle?5:4);
+    perfil(m,[[1.235,.055,.086,-.14],[1.406,.113,.199,-.118],[1.483,.075,.157,-.091]],ropa,detalle?5:4);
     if(mochila){
       perfil(m,[[1,.081,.144,-.217],[1.09,.137,.188,-.211],[1.33,.115,.173,-.204],[1.417,.07,.139,-.18]],'#3c6057',8,true,.63);
       perfil(m,[[1.037,.04,.113,-.328],[1.19,.045,.128,-.328]],'#2a4540');
@@ -60,23 +65,24 @@ export function modeloTorso(ropa,gorra,parte,mochila=false){
   if(parte!=='ropa'){
     for(const d of [-1,1])perfil(m,[[.817,.038,.03,.098,d*.287],[.89,.06,.053,.085,d*.30],[.96,.048,.045,.061,d*.303]],piel,detalle?4:3,false);
     perfil(m,[[1.434,.083,.086],[1.56,.079,.077]],piel,4,false);
-    perfil(m,[[1.50,.066,.073,.043],[1.554,.121,.113,.022],[1.668,.15,.142,.008],[1.755,.128,.123]],piel,8,false);
-    perfil(m,simplificar([[1.55,.059,.104,-.074],[1.69,.097,.148,-.057],[1.752,.135,.141,-.021]],2),'#463030',detalle?7:5,false);
+    perfil(m,[[1.50,.066,.073,.043],[1.565,.131,.121,.022],[1.664,.152,.142,.008],[1.734,.118,.115]],piel,8,false);
+    perfil(m,simplificar([[1.56,.078,.115,-.074],[1.72,.118,.15,-.062],[1.752,.135,.141,-.021]],2),'#463030',detalle?7:5,false);
     for(const d of [-1,1]){
       perfil(m,[[1.599,.02,.018,-.003,d*.128],[1.655,.028,.022,0,d*.13]],piel,detalle?4:3);
       frontal(m,.148,-d*.048,1.634,.021,.029,oscuro);
       frontal(m,.148,-d*.049,1.664,.043,.007,oscuro);
     }
-    frontal(m,.139,0,1.566,.044,.006,'#8e473a');
-    m.tri([.155,1.606,.019],[.155,1.606,-.019],[.177,1.642,0],'#b97453');
-    perfil(m,simplificar([[1.709,.16,.154],[1.762,.164,.153],[1.818,.113,.113],[1.838,.05,.05]],1),gorra,detalle?7:6);
-    perfil(m,[[1.715,.103,.119,-.161],[1.737,.109,.123,-.161]],gorra,detalle?6:4);
+    frontal(m,.147,0,1.569,.044,.006,'#8e473a');
+    m.tri([.155,1.601,.015],[.155,1.601,-.015],[.171,1.628,0],'#b97453');
+    perfil(m,simplificar([[1.699,.183,.167],[1.762,.164,.153],[1.801,.123,.119],[1.838,.05,.05]],1),gorra,detalle?7:6);
+    perfil(m,[[1.698,.103,.119,-.161],[1.72,.109,.123,-.161]],gorra,detalle?6:4);
   }
   return suavizar(m);
 }
-export function modeloPierna(pantalon){
+export function modeloPierna(pantalon,cerca=false){
+  if(detalle || (primerPlano && cerca))return pierna(pantalon);
   const m=new Malla();
-  perfil(m,[[-.78,.082,.075],[-.568,.098,.081,-.019],[-.403,.105,.093,.021],[.025,.113,.106]],pantalon,detalle?5:4,false);
+  perfil(m,[[-.78,.082,.075],[-.568,.098,.081,-.019],[-.403,.105,.093,.021],[.025,.104,.096]],pantalon,5,false);
   perfil(m,[[-.86,.174,.095,.049],[-.826,.178,.099,.049,0,'#e4d9c2'],...(detalle?[[-.78,.164,.096,.036]]:[]),[-.745,.095,.086,-.004]],'#373d4d',6,true,.65);
   return suavizar(m);
 }
@@ -112,7 +118,7 @@ export function rueda(m,x,y,r,w){
         const v=d>0?b:a;
         m.tri([x,r,d>0?z1:z0],v[d>0?i:j],v[d>0?j:i],'#22252c');
         // El centro de la rueda capta más luz que la goma exterior.
-        m.c.splice(m.c.length-9,3,...(i%2?[.32,.35,.37]:[.105,.12,.15]));
+        m.c.splice(m.c.length-9,3,...(i%2?[.29,.31,.36]:[.19,.21,.23]));
       }
     }
     return;
@@ -134,12 +140,25 @@ export function rueda(m,x,y,r,w){
 
   }
 }
-export function turismo(m,k,color,techo,largo,policia=false){
-  const compacto=largo<4,L=largo*.5,B=compacto?.826:.875,H=compacto?1.59:1.46, negro='#29303b';
+export function turismo(m,k,color,techo,largo,policia=false,cerca=false){
+  if(!policia && (detalle || (primerPlano && cerca)))return coche(m,k,color,techo,largo);
+  const compacto=largo<4,L=largo*.5,B=compacto?.826:.875,H=compacto?1.52:1.42, negro='#29303b';
   for(const d of [-1,1]) for(const e of [-1,1])rueda(m,d*largo*.31,e*(B-.074),compacto?.33:.34,.235);
-  chapa(m,color,[[0,.285,L-.09,B-.069,.16],[0,.44,L,B,.15,negro],[0,.76,L-.009,B,.17],[0,.906,L-.145,B-.066,.16]]);
-  const a=anillo(-.29,.906,compacto?1.204:1.47,B-.075,.095);
-  const b=anillo(compacto?-.485:-.344,H-.085,compacto?.823:.935,B-.193,.085);
+  // Tres anillos con radios variables. Se mantiene la cara delantera para los faros.
+  const inicio=m.p.length;
+  const contorno=(l,w,h,r)=>[
+    [-l+r,w],[l-r,w],[l-r*.22,w-r*.24],[l,w-r*.78],[l,-w+r*.78],[l-r*.22,-w+r*.24],
+    [l-r,-w],[-l+r,-w],[-l+r*.22,-w+r*.24],[-l,-w+r*.78],[-l,w-r*.78],[-l+r*.22,w-r*.24]
+  ].map(([x,z])=>[x,h,z]);
+  const filas=[contorno(L-.094,B-.066,.266,.23),contorno(L,B,.445,.213),contorno(L-.003,B,.732,.206),contorno(L-.18,B-.066,.906,.315)];
+  for(let i=1;i<filas.length;i++)for(let j=0;j<12;j++){
+    const u=(j+1)%12;
+    m.quad(filas[i-1][j],filas[i-1][u],filas[i][u],filas[i][j],i===1?negro:color);
+  }
+  for(let j=1;j<11;j++)m.tri(filas[3][0],filas[3][j],filas[3][j+1],color);
+  pulir(m,inicio,.86);
+  const a=anillo(-.29,.906,compacto?1.29:1.565,B-.075,.145);
+  const b=anillo(compacto?-.485:-.344,H-.117,compacto?.746:.871,B-.177,.139);
   const mix=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t);
   for(let i=0;i<8;i++){
     const j=(i+1)%8;
@@ -149,16 +168,27 @@ export function turismo(m,k,color,techo,largo,policia=false){
       (c?m:k).quad(mix(a[i],a[j],u),mix(a[i],a[j],v),mix(b[i],b[j],v),mix(b[i],b[j],u),c||(lateral?'#344859':'#547082'));
     }
   }
-  const X=compacto?-.485:-.344, A=compacto?.823:.935;
-  if(detalle||m!==k||compacto)chapa(m,techo,[[X,H-.085,A,B-.193,.085],[X,H,A-.13,B-.27,.124]]);
-  else for(let i=1;i<7;i++)m.tri(b[0],b[i],b[i+1],techo);
+  const techoInicio=m.p.length;
+  const X=compacto?-.485:-.344, A=compacto?.746:.871;
+  const dome=anillo(X,H-.036,A-.115,B-.242,.197);
+  for(let i=0;i<8;i++){
+    const j=(i+1)%8;
+    m.quad(b[i],b[j],dome[j],dome[i],techo);
+    m.tri(dome[i],dome[j],[X,H+.01,0],techo);
+  }
+  pulir(m,techoInicio,.94);
   for(const d of [-1,1]){
     for(const e of [-1,1]){
       const x=e*(L+.002),z=d*(B-.312);
-      frontal(m,x,z,.675,.268,.127,e>0?'#fff1c8':'#b52931');
-      frontal(m,x+.002*e,z+d*.103,.675,.05,.127,e>0?'#eea34d':'#ea5341');
+      const lamp=[[.143,0],[.103,.058],[-.103,.058],[-.143,0],[-.103,-.058],[.103,-.058]].map(([u,v])=>[x,.664+v,z-e*u]);
+      for(let j=1;j<5;j++)m.tri(lamp[0],lamp[j],lamp[j+1],e>0?'#ffeac3':'#b52931');
     }
-    if(detalle||m!==k)m.caja(.601,d*(B+.004),.175,.189,.929,1.012,negro);
+    if(m!==k){
+      const x=.61,z=d*B;
+      const a=[x,.963,z+d*.115],b=[x,.966,z-d*.132];
+      const ring=[[x-.081,.931,z],[x+.072,.931,z],[x+.062,1.017,z],[x-.071,1.019,z]];
+      for(let j=0;j<4;j++){const v=ring[j],w=ring[(j+1)%4];m.tri(v,w,d>0?a:b,negro);m.tri(w,v,d>0?b:a,negro)}
+    }
     
     const z=d*(B+.004);m.quad([-.19-d*.08,.716,z],[-.19+d*.08,.716,z],[-.19+d*.08,.746,z],[-.19-d*.08,.746,z],'#a4a9a7');
     if(policia)m.caja(0,.886*d,1.9,.034,.55,.777,'#1f4fa0');
@@ -166,6 +196,10 @@ export function turismo(m,k,color,techo,largo,policia=false){
   frontal(m,L+.002,0,.57,.694,.19,negro);
   frontal(m,L+.006,0,.642,.68,.018,'#afb7be');
   for(const s of [-1,1])frontal(m,s*(L+.009),0,.537,.335,.072,'#ebead8');
-  if(k!==m)for(const d of [-1,1])m.caja(-.32,d*.351,.145,.427,.907,H-.282,'#292632');
+  if(k!==m)for(const d of [-1,1]){
+    const z=d*.351;
+    const a=[-.31,.907,z-.21],b=[-.31,.907,z+.21],c=[-.40,H-.282,z+.18],q=[-.40,H-.282,z-.18];
+    m.quad(a,b,c,q,'#292632');m.quad(b,a,q,c,'#292632');
+  }
   if(policia)for(const d of [-1,1])m.caja(-.35,.32*d,.25,.55,H,H+.14,d>0?'#e02f2f':'#1f6fe0');
 }

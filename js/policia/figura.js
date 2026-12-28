@@ -107,13 +107,13 @@ export function crearAgente({ escena, material, planos = null, sprite = SPRITE_A
 }
 
 /** Franja lateral de cuadros azul y amarillo, capó marino y rótulo: lo que hace que el coche se lea como patrulla. */
-function modeloDistintivos() {
+function modeloDistintivos(techo) {
   const U = UNIFORME, m = new Malla();
   for (const y of [-0.835, 0.835]) for (let i = 0; i < 8; i++)
     m.caja(-1.4 + i * 0.4, y, 0.4, 0.03, 0.56, 0.78, i % 2 ? U.reflectante : '#1c3f9e');
   m.caja(1.3, 0, 0.9, 1.5, 0.95, 0.965, U.marino);      // capó
   m.caja(-1.75, 0, 0.3, 1.5, 0.95, 0.965, U.marino);    // maletero
-  m.caja(-0.54, 0, 0.5, 1.2, 1.59, 1.63, U.negro);      // base del puente de luces
+  m.caja(-0.54, 0, 0.5, 1.2, techo, techo + 0.04, U.negro);   // base del puente de luces, sobre el techo real
   return m.geometria();
 }
 
@@ -124,8 +124,10 @@ function modeloDistintivos() {
 export function crearCochePatrulla({ escena, material, conductor = true }) {
   const U = UNIFORME, g = new THREE.Group();
   const { chapa, cristal } = una('coche', () => modeloVehiculo('utilitario', U.blanco, true));
+  // Altura real del techo del modelo (no un número fijo): si cambia la silueta del utilitario, luces y conductor la siguen.
+  const techo = una('techo', () => { chapa.computeBoundingBox(); return chapa.boundingBox.max.y; });
   g.add(new THREE.Mesh(chapa, material));
-  g.add(new THREE.Mesh(una('distintivos', modeloDistintivos), material));
+  g.add(new THREE.Mesh(una('distintivos', () => modeloDistintivos(techo)), material));
   if (cristal) {
     const vidrio = new THREE.Mesh(cristal, una('matCristal', () => new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.42, depthWrite: false })));
     vidrio.renderOrder = 2;
@@ -134,13 +136,14 @@ export function crearCochePatrulla({ escena, material, conductor = true }) {
   if (conductor) {
     // Sentado a la izquierda (y positiva), de la cadera para arriba y a media escala para que quepa bajo el techo.
     const c = new THREE.Mesh(una('agente', modeloAgente), material);
-    c.scale.setScalar(0.52);
-    c.position.set(-0.3, 1.0 - 0.84 * 0.52, -0.36);
+    const k = Math.max(0.35, (techo - 0.07 - 1.0) / (1.87 - 0.84));   // la gorra queda justo bajo el techo
+    c.scale.setScalar(k);
+    c.position.set(-0.3, 1.0 - 0.84 * k, -0.36);
     g.add(c);
   }
   const luces = [-0.3, 0.3].map((z, i) => {
     const l = new THREE.Mesh(una('geoLuz', () => new THREE.BoxGeometry(0.42, 0.16, 0.52)), new THREE.MeshBasicMaterial({ color: i ? '#ff3b3b' : U.luz }));
-    l.position.set(-0.54, 1.71, z);
+    l.position.set(-0.54, techo + 0.12, z);
     g.add(l);
     return l;
   });

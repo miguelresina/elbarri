@@ -69,23 +69,34 @@ async function arrancar() {
 
   let conduce = null, jugando = false, atardecer = false, parado = false, taller = null, juego = null;
 
+  // Qué pide la misión en curso (vehículo y destino): se lee como mucho cada 0,2 s, no en cada fotograma.
+  let pideMision = null, tPide = -1e9, deQuien = null;
+  const pedidoPorMision = () => {
+    const ahora = performance.now(), mis = juego?.misiones;
+    if (ahora - tPide > 200 || mis !== deQuien) { tPide = ahora; deQuien = mis; try { pideMision = mis?.estado?.() || null; } catch { pideMision = null; } }
+    return pideMision;
+  };
   const vehiculoCercano = () => {
     // De los que están a mano (3,2 m del costado), el que el jugador tiene delante: con una bici pegada a un coche
     // se sube a la que se mira, no siempre al coche por ser más grande.
-    // Preferencia: el vehículo que pide el paso en curso de la misión (`misiones.estado().vehiculo`, p. ej.
-    // «mision:bici»: «sube a la bici», «vuelve a la bici»). Los demás vehículos de misión (el coche patrulla que te
-    // ha parado) no la tienen, y uno marcado con `sinSubir = true` no se puede coger.
-    let mejor = null, mp = Infinity, pide;
+    // Si la misión pide subir a uno concreto (`misiones.estado().vehiculo`, p. ej. «mision:bici»), ese manda: se le
+    // alcanza desde algo más lejos (4,5 m) y, mientras esté a menos de 10 m, no se ofrece ningún otro («Sube al
+    // utilitario» no te monta en el patinete de al lado). Uno marcado con `sinSubir = true` no se puede coger.
+    const pide = pedidoPorMision();
+    const pedido = pide?.vehiculo ? vehiculos.find(v => v.id === pide.vehiculo && !v.sinSubir) : null;
+    if (pedido) {
+      const d = Math.hypot(pedido.x - jugador.x, pedido.y - jugador.y) - pedido.t.radio;
+      if (d < 4.5) return pedido;
+      if (d < 10) return null;
+    }
+    let mejor = null, mp = Infinity;
     for (const v of vehiculos) {
       if (v.sinSubir) continue;
       const dx = v.x - jugador.x, dy = v.y - jugador.y, d = Math.hypot(dx, dy) - v.t.radio;
       if (d >= 3.2) continue;
       let p = d + (1 - Math.cos(Math.atan2(dy, dx) - jugador.rumbo)) * 1.5;
-      if (v.id?.startsWith?.('mision:')) {
-        if (pide === undefined) { try { pide = juego?.misiones?.estado?.() || null; } catch { pide = null; } }
-        // estado().vehiculo es el id del pedido; si no lo da, vale el que esté en el destino del paso.
-        if (pide && (pide.vehiculo !== undefined ? pide.vehiculo === v.id : pide.destino && Math.hypot(pide.destino.x - v.x, pide.destino.y - v.y) < 3)) p -= 100;
-      }
+      // Sin vehículo pedido por su nombre, vale como pedido el de misión que está en el destino del paso.
+      if (pide && pide.vehiculo === undefined && v.id?.startsWith?.('mision:') && pide.destino && Math.hypot(pide.destino.x - v.x, pide.destino.y - v.y) < 3) p -= 100;
       if (p < mp) { mp = p; mejor = v; }
     }
     return mejor;

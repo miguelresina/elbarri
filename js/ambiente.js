@@ -18,6 +18,7 @@ export class Ambiente {
     this.sombras = sombras;
     this.mejoras = mejoras;
     this.renderer = renderer;
+    this.sinMinimo = typeof location !== 'undefined' && new URLSearchParams(location.search).get('noche') === '0';
     const suave = typeof location !== 'undefined' && new URLSearchParams(location.search).get('luz') === 'suave';
     this.DIA = !mejoras ? DIA_PLANO : suave ? DIA_SUAVE : DIA; this.TARDE = !mejoras ? TARDE_PLANO : suave ? TARDE_SUAVE : TARDE;
     if (mejoras) renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -63,7 +64,8 @@ export class Ambiente {
             vec2 p = d.xz / (d.y + 0.12) * 1.6;
             float n = ruido(p) * 0.5 + ruido(p * 2.1 + 7.3) * 0.26 + ruido(p * 4.3 + 1.7) * 0.15 + ruido(p * 8.9) * 0.09;
             float nube = smoothstep(0.56, 0.82, n) * smoothstep(0.02, 0.22, d.y) * uNubes;
-            c = mix(c, mix(horizonte, vec3(1.0), 0.75) + colorSol * 0.08, nube * 0.8);
+            // La nube toma el color del sol: blanca de día, anaranjada al atardecer y oscura de noche.
+            c = mix(c, mix(horizonte, colorSol, 0.78), nube * 0.8);
           }
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
@@ -82,6 +84,7 @@ export class Ambiente {
 
   luz(tarde) {
     const a = tarde ? this.TARDE : this.DIA;
+    this.paleta = a;
     this.niebla.near = a.niebla[0]; this.niebla.far = a.niebla[1];
     if (this.mejoras) { this.renderer.toneMappingExposure = a.exposicion; this.hemi.color.set(a.cieloAmb); this.hemi.groundColor.set(a.sueloAmb); }
     this.niebla.color.set(a.horizonte);
@@ -95,7 +98,22 @@ export class Ambiente {
     this.uniformes.dirSol.value.copy(this.dir);
   }
 
+  /**
+   * Mínimo nocturno. Las cinemáticas ponen la noche bajando a mano el sol y el ambiente (js/cine/cine.js) con cifras
+   * pensadas para la luz de antes; con la curva de tono salía tan oscura que costaba ver peatones y coches. Cuando
+   * la luz total cae por debajo de la mitad de la de la paleta en curso, se sube la exposición para compensar en
+   * parte (sigue siendo de noche, pero se ve). ?noche=0 lo quita, para comparar.
+   */
+  _minimoNocturno() {
+    if (!this.mejoras || this.sinMinimo) return;
+    const a = this.paleta, base = a.luz + a.amb, hay = this.sol.intensity + this.hemi.intensity;
+    const sube = hay < base * 0.5 ? Math.min(2.4, Math.pow(base / Math.max(0.2, hay), 0.45)) : 1;
+    const quiero = a.exposicion * sube;
+    if (Math.abs(this.renderer.toneMappingExposure - quiero) > 0.001) this.renderer.toneMappingExposure = quiero;
+  }
+
   seguir(camara, x, y, z) {
+    this._minimoNocturno();
     this.cielo.position.copy(camara.position);
     // Ajuste a una rejilla para que el borde de las sombras no hierva al andar.
     const k = 120 / this.lado * 2;

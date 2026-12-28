@@ -11,9 +11,9 @@ const CARPINTERIA = ['#6b4a30', '#4d6b4a', '#7a5238', '#54704f', '#5e3d2c', '#3f
 export const MEJORAS = typeof location === 'undefined' || new URLSearchParams(location.search).get('graficos') !== '0';
 /**
  * Segunda tanda de fachadas (cristales con interior, forja con volutas, contraventanas entreabiertas, jardineras y
- * toldos): escrita pero sin revisar en captura; apagada por defecto hasta después de publicar. ?fachadas=1 la enseña.
+ * toldos): activada por defecto desde el 28-12 por decisión del autor. ?fachadas=0 (o ?graficos=0) la apaga.
  */
-export const FACHADAS = MEJORAS && typeof location !== 'undefined' && new URLSearchParams(location.search).get('fachadas') === '1';
+export const FACHADAS = MEJORAS && typeof location !== 'undefined' && new URLSearchParams(location.search).get('fachadas') !== '0';
 export const CAPA = {};
 const pintores = [];
 function capa(nombre, pintar) { CAPA[nombre] = pintores.length; pintores.push(pintar); }

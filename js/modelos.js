@@ -14,7 +14,7 @@ export function asientos(m, x, y, z0, z1) {
  * Geometría de un vehículo. Con `partes`, devuelve { chapa, cristal } para dibujar los cristales
  * transparentes (se ve a quien conduce); sin él, una sola geometría con los cristales opacos.
  */
-export function modeloVehiculo(tipo, color, partes = false) {
+export function modeloVehiculo(tipo, color, partes = false, cerca=false) {
   const m = new Malla(), k = partes ? new Malla() : m;
   if (tipo === 'ciclomotor') {
     rueda(m, -0.6, 0, 0.3, 0.14); rueda(m, 0.62, 0, 0.3, 0.14);
@@ -24,7 +24,7 @@ export function modeloVehiculo(tipo, color, partes = false) {
     m.caja(0.48, 0, 0.1, 0.72, 1.05, 1.13, '#222226');
     frontal(m,.53,0,.98,.15,.116,'#fff4b0');
   } else if (tipo === 'utilitario') {
-    turismo(m,k,color,color,3.7);
+    turismo(m,k,color,color,3.7,false,cerca);
   } else { // tractor
     for (const y of [-0.85, 0.85]) { rueda(m, -0.7, y, 0.8, 0.45); rueda(m, 1.15, y * 0.85, 0.45, 0.28); }
     chapa(m,color,[[.65,.7,.8,.38,.08],[.65,1.31,.8,.41,.13],[.65,1.45,.74,.34,.1]]);

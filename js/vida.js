@@ -166,7 +166,7 @@ export class Vida {
     if (this.rnd() < 0.67) for (const s of a.sal) if (Math.hypot(s.n.x - jx, s.n.y - jy) < Math.hypot(sal.n.x - jx, sal.n.y - jy)) sal = s;
     coche.a = a; coche.b = sal.n; coche.s = 0; coche.vel = coche.v * 0.8;
     coche.rumbo = Math.atan2(sal.n.y - a.y, sal.n.x - a.x);
-    coche.desvio = 0; coche.rodeo = 0; coche.espera = 0; coche.enCola = 0;
+    coche.desvio = 0; coche.rodeo = 0; coche.espera = 0; coche.enCola = 0; coche.quieto = 0;
     posicion(coche, carril(coche));
   }
 
@@ -200,7 +200,9 @@ export class Vida {
     }
     this.torsos.instanceMatrix.needsUpdate = this.cabezas.instanceMatrix.needsUpdate = this.piernas.instanceMatrix.needsUpdate = true;
 
+    let nc = -1;
     for (const c of this.coches) {
+      nc++;
       if (c.suelto) {
         this._suelto(c, dt, jx, jy);
         asentar(c.malla, this.mapa, c.x, c.y, c.rumbo, 1.35, 1.5);
@@ -212,26 +214,37 @@ export class Vida {
       for (const f of frente) {
         const dx = f.x - c.x, dy = f.y - c.y;
         const delante = dx * cx + dy * cy, aIzq = dy * cx - dx * cy;   // metros a la izquierda del coche
-        if (delante > 0 && delante < 9 && Math.abs(aIzq) < 2) { parar = true; izq = aIzq; }
+        // Corta el paso lo que está delante y en su franja (más estrecha cuando ya lo tiene al lado: en una rotonda
+        // el morro gira hacia lo aparcado en el borde y con 2 m de franja no lo soltaba nunca).
+        if (delante > 0 && delante < 9 && Math.abs(aIzq) < (delante < 3.5 ? 1.3 : 2)) { parar = true; izq = aIzq; }
         if (delante > -7 && delante < 13 && Math.abs(aIzq) < 5.5) alLado = true;
       }
       // Algo parado delante (un vehículo aparcado, alguien de pie): espera 2,5 s y lo rodea por el lado que le deja
       // más sitio; vuelve a su carril cuando lo deja atrás. Sin esto se quedaba ahí para siempre.
       c.espera = parar ? (c.espera || 0) + dt : 0;
-      if (c.espera > 2.5) c.rodeo = Math.max(-4, Math.min(5, (c.desvio || 0) + (izq > 0 ? -1 : 1) * (2.8 - Math.abs(izq))));
+      // No invade el otro carril si viene otro coche de frente a menos de 30 m: sigue esperando.
+      const viene = c.espera > 2.5 && this.coches.some(f => { if (f === c || f.suelto || Math.cos(f.rumbo - c.rumbo) > -0.5) return false; const dx = f.x - c.x, dy = f.y - c.y, del = dx * cx + dy * cy; return del > -4 && del < 30 && Math.abs(dy * cx - dx * cy) < 6; });
+      if (c.espera > 2.5 && !viene) c.rodeo = Math.max(-4, Math.min(5, (c.desvio || 0) + (izq > 0 ? -1 : 1) * (2.8 - Math.abs(izq))));
       else if (!alLado) c.rodeo = 0;
       c.desvio = (c.desvio || 0) + Math.max(-2.5 * dt, Math.min(2.5 * dt, (c.rodeo || 0) - (c.desvio || 0)));
-      // Otro coche del tráfico solo frena si va en el mismo sentido (cola); con los que cruzan o vienen de frente no se
-      // para: así no se bloquean entre ellos en las rotondas. Y si pasa 5 s parado detrás de otro, sigue.
-      if (!parar && !(c.sinCola > 0)) for (const f of this.coches) {
-        if (f === c || f.suelto || Math.cos(f.rumbo - c.rumbo) < 0.5) continue;
+      // Otro coche del tráfico: hace cola detrás del que va en su mismo sentido. Al que cruza por delante (rotondas,
+      // cruces) le cede el paso solo si va antes en la lista: con ese orden fijo nunca se esperan el uno al otro.
+      for (let q = 0; q < this.coches.length; q++) {
+        const f = this.coches[q];
+        if (f === c || f.suelto) continue;
         const dx = f.x - c.x, dy = f.y - c.y;
         const delante = dx * cx + dy * cy, lateral = Math.abs(dx * cy - dy * cx);
-        if (delante > 0 && delante < 9 && lateral < 2) { parar = true; c.enCola = (c.enCola || 0) + dt; break; }
+        // (franja de 3 m: el de delante puede estar desplazado rodeando algo; si no, el de atrás se le montaba encima)
+        if (Math.cos(f.rumbo - c.rumbo) >= 0.5) { if (delante > 0 && delante < 9 && lateral < 3) { parar = true; c.enCola = (c.enCola || 0) + dt; break; } }
+        else if (q < nc && f.vel > 0.5 && delante > 0 && delante < 7 && lateral < 2.5) { parar = true; break; }
       }
-      if (c.sinCola > 0) c.sinCola -= dt;
-      if (!parar) c.enCola = 0; else if (c.enCola > 5) { c.enCola = 0; c.sinCola = 3; }
+      if (!parar) c.enCola = 0;
       c.vel = parar ? Math.max(0, c.vel - 25 * dt) : Math.min(c.v, c.vel + 5 * dt);
+      // Nunca se quedan parados para siempre ni se apilan: tras 8 s quieto (ante algo que no consigue rodear, o en
+      // cola detrás de otro que tampoco avanza), el coche se va a otro tramo. Si el jugador lo tiene a menos de 45 m
+      // aguanta hasta 20 s, para que no desaparezca delante de él a la primera.
+      c.quieto = c.vel < 0.3 ? (c.quieto || 0) + dt : 0;
+      if (c.quieto > (Math.hypot(c.x - jx, c.y - jy) < 45 ? 20 : 8)) { this.reaparecer(c, 0, jx, jy); c.quieto = 0; }
       // Velocidad según la vía: en la nacional corre; en las demás, menos.
       const tope = c.v * (c.b && c.a && viaDe(c)?.kind?.startsWith('primary') ? 1 : 0.7);
       if (c.vel > tope) c.vel = Math.max(tope, c.vel - 6 * dt);
