@@ -11,7 +11,7 @@ export default {
   actores: {
     brian: {}, perro: { como: 'perro', nombre: 'El perro' },
     chaval1: { ...CHAVAL, color: '#c0392b' }, chaval2: { ...CHAVAL, color: '#2e86c1' }, chaval3: { ...CHAVAL, color: '#f1c40f' },
-    vecino: { como: 'vecino', nombre: 'Un vecino', color: '#7f8c8d' },
+    vecino: { como: 'vecino', figura: 'vecino-mayor', nombre: 'Un vecino', color: '#7f8c8d' },
   },
   pasos: [
     // Cinemática n.º 1 «El de fuera» (docs/06-cinematicas.md). Si no estuviera escrita, la misión sigue sin ella.

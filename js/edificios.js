@@ -1,7 +1,8 @@
 // Edificios: fachadas por planta y tramo, cubiertas de teja, azoteas y detalles con relieve.
 import * as THREE from '../vendor/three.module.js';
 import { gris, tono, rect } from './geom.js';
-import { CAPA, COLORES_CASCO } from './texturas.js';
+import { CAPA, COLORES_CASCO, FACHADAS } from './texturas.js';
+import { calidad } from './carga/perfiles.js';
 import { ALTO_PLANTA } from './mapa.js';
 import { azar, areaConSigno } from './geo.js';
 import { construirCara, muroLiso, estiloFicha } from './fachadas.js';
@@ -71,6 +72,9 @@ function balcon(det, a, ux, uy, nx, ny, s, ancho, z) {
   det.plano4([q[0][0], q[0][1], z - 0.14], [q[3][0], q[3][1], z - 0.14], [q[2][0], q[2][1], z - 0.14], [q[1][0], q[1][1], z - 0.14], CAPA.liso, 1, tono('#8d826e'));
   det.plano4([q[0][0], q[0][1], z], [q[1][0], q[1][1], z], [q[2][0], q[2][1], z], [q[3][0], q[3][1], z], CAPA.liso, 1, piedra);
   det.pared(q[1], q[2], z, z + 0.95, CAPA.forja, Math.max(1, Math.round(ancho / 1.1)));
+  // Jardinera de geranios colgada de la barandilla en algunos balcones (2 triángulos; solo si el perfil lleva adornos).
+  if (FACHADAS && calidad.perfil.adornos && ancho > 1.1 && Math.sin(a[0] + s * 4 + z) > 0.42)
+    det.pared(P(s - 0.41, S + 0.025), P(s + 0.41, S + 0.025), z + 0.57, z + 1.22, CAPA.geranios);
   det.pared(q[0], q[1], z, z + 0.95, CAPA.forja, 0.5);
   det.pared(q[2], q[3], z, z + 0.95, CAPA.forja, 0.5);
 }

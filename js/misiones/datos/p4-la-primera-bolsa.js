@@ -18,10 +18,10 @@ export default {
   },
   actores: {
     porron: {}, yuri: {}, iaia: {}, capataz: {}, robocop: {},
-    cliente1: { ...CLIENTE, nombre: 'Un conocido', color: '#8e6f3e' },
-    cliente2: { ...CLIENTE, nombre: 'Una clienta', color: '#7d3c98' },
-    cliente3: { ...CLIENTE, nombre: 'Uno del bar', color: '#1f618d' },
-    vecina1: { como: 'vecina', nombre: 'Una vecina', color: '#a04060' }, vecina2: { como: 'vecina', nombre: 'Otra vecina', color: '#4a7a6a' },
+    cliente1: { ...CLIENTE, figura: 'chico', nombre: 'Un conocido', color: '#8e6f3e' },
+    cliente2: { ...CLIENTE, figura: 'chica', nombre: 'Una clienta', color: '#7d3c98' },
+    cliente3: { ...CLIENTE, figura: 'obrero', nombre: 'Uno del bar', color: '#1f618d' },
+    vecina1: { como: 'vecina', figura: 'vecina-mayor', nombre: 'Una vecina', color: '#a04060' }, vecina2: { como: 'vecina', figura: 'vecina', nombre: 'Otra vecina', color: '#4a7a6a' },
   },
   pasos: [
     // 1. (Control) Las normas del oficio. Pantalla de género.

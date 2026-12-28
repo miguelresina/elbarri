@@ -8,7 +8,7 @@
 // Lugares: `plaza` (Plaça de la Badalota, el banco y el portal de la Iaia) y `lemuria` son del mapa;
 // `fiesta`, `club`, `muro` y `gornal` son platós con piezas de las láminas (Correfoc, muro con firma,
 // banco) y decorado de cajas (tablado, tarima, barra).
-// Sin lámina propia: el desconocido del banco (figurante genérico), el camión de la nave, las scooters
+// El desconocido del banco es el chico genérico (sprites/chico). Sin lámina propia: el camión de la nave, las scooters
 // del silbido y el fuego del club (va con destellos de color).
 import { dialogo } from './voz.js';
 const d = dialogo('finales');
@@ -29,7 +29,7 @@ export default {
   actores: {
     trejo: {}, bigs: {}, kcho: {}, brian: {}, iaia: {}, yuri: {}, nome: {},
     desconocido: {}, macario: {}, frammy: {}, chofer: {}, silbador: {}, silbador2: { como: 'silbador' },
-    v1: { como: 'vecino' }, v2: { como: 'silbador' },
+    v1: { como: 'vecinaMayor' }, v2: { como: 'obrero' },
   },
   decorados: [
     { tipo: 'pared', en: [-6.4, 0], ancho: 70, altura: 30, color: '#3a4a6a', lugar: F },
@@ -103,11 +103,9 @@ export default {
         { t: 1.2, id: 'trejo', hacer: 'andar', ruta: [[9.4, -2.2], [8.6, -1.4]], dur: 6 },
         { t: 7.4, id: 'trejo', hacer: 'mirar', a: 'desconocido', dur: 0.4 },
         { t: 7.4, id: 'desconocido', hacer: 'mirar', a: 'trejo', dur: 0.4 },
-        { t: 'l0', id: 'desconocido', hacer: 'figura', nombre: 'mano' },
         { t: 'l1-1.6', id: 'trejo', hacer: 'figura', nombre: 'niega' },
         { t: 'l1', id: 'trejo', hacer: 'figura', nombre: 'habla' },
         { t: 'l1+3.4', id: 'trejo', hacer: 'figura', nombre: 'mochila' },
-        { t: 'l1+3.4', id: 'desconocido', hacer: 'figura' },
       ],
       planos: [
         { t: 0, pos: [11.5, 3.2, 1.5], mira: [7.4, -0.9, 1.0], focal: 32 },

@@ -14,8 +14,8 @@ export default {
   titulo: 'El silbido',
   inicio: { en: ['estacion', 1, -48], radio: 14, texto: 'En la estación baja gente de fuera con dinero: Carrer de l\'Estació' },
   actores: { nabil: {}, vigia1: VIGIA, vigia2: VIGIA,
-    cliente1: { como: 'cliente', nombre: 'Uno del tren', color: '#8e6f3e', icono: true }, cliente2: { como: 'cliente', nombre: 'Otra del tren', color: '#7d3c98', icono: true },
-    cliente3: { como: 'cliente', nombre: 'Un cliente', color: '#1f618d', icono: true } },
+    cliente1: { como: 'cliente', figura: 'obrero', nombre: 'Uno del tren', color: '#8e6f3e', icono: true }, cliente2: { como: 'cliente', figura: 'chica', nombre: 'Otra del tren', color: '#7d3c98', icono: true },
+    cliente3: { como: 'cliente', figura: 'chico', nombre: 'Un cliente', color: '#1f618d', icono: true } },
   pasos: [
     // 1. (Control) Tres minutos de venta en el andén.
     { tipo: 'control', id: 'c1', en: ['estacion', 1, -48], rumbo: 90 },

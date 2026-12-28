@@ -3,6 +3,7 @@ import * as THREE from '../vendor/three.module.js';
 import { cargarMapa } from './mapa.js';
 import { construirMundo } from './mundo.js';
 import { iniciarCarga } from './carga/carga.js';
+import { elegirPerfil } from './carga/perfiles.js';
 import { Jugador, RADIO_PIE } from './jugador.js';
 import { aparcarVehiculos } from './vehiculos.js';
 import { crearFisica } from './fisica/sistema.js';
@@ -28,14 +29,20 @@ async function arrancar() {
   const mapa = await cargarMapa('data/');
   const parametros = new URLSearchParams(location.search);
 
-  const renderer = new THREE.WebGLRenderer({ canvas: $('lienzo'), antialias: (devicePixelRatio || 1) < 2, powerPreference: 'high-performance' });
+  // Mejora gráfica (luz con curva de tono, cielo, bordes suavizados, grano de detalle): ?graficos=0 lo deja como antes.
+  const mejoras = parametros.get('graficos') !== '0';
+  // Bordes suavizados: se decide al crear el lienzo. Antes solo en pantallas de densidad 1; ahora también en móviles
+  // salvo en el perfil bajo (se dibuja a 1-1,5 de densidad y sin suavizado los bordes salen en sierra). ?suave=0|1 manda.
+  const perfilPrevisto = elegirPerfil(parametros, 0).nombre;
+  const suave = parametros.has('suave') ? parametros.get('suave') !== '0' : (devicePixelRatio || 1) < 2 || (mejoras && perfilPrevisto !== 'bajo');
+  const renderer = new THREE.WebGLRenderer({ canvas: $('lienzo'), antialias: suave, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   const escena = new THREE.Scene();
   const camara3 = new THREE.PerspectiveCamera(62, 1, 0.6, 2200);
   // Sombras: desactivables con ?sombras=0; apagadas por defecto en móviles modestos.
   const modesto = matchMedia('(pointer: coarse)').matches && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4);
   const sombras = parametros.has('sombras') ? parametros.get('sombras') !== '0' : !modesto;
-  const ambiente = new Ambiente(escena, renderer, sombras);
+  const ambiente = new Ambiente(escena, renderer, sombras, mejoras);
 
   const medir = () => {
     renderer.setSize(innerWidth, innerHeight, false);
@@ -106,6 +113,7 @@ async function arrancar() {
     if (conduce) return bajar();
     const v = vehiculoCercano();
     if (!v) return;
+    window.__gente?.sigilo?.(false);
     conduce = v;
     jugador.grupo.visible = false;
     camara.yaw = v.rumbo;
@@ -157,9 +165,12 @@ async function arrancar() {
         const obst = [];
         for (const v of vehiculos) if (Math.hypot(v.x - jugador.x, v.y - jugador.y) < 6) for (const p of v.puntos()) obst.push({ x: p[0], y: p[1], r: v.t.radio * 0.85 });
         for (const k of vida.coches) if (Math.hypot(k.x - jugador.x, k.y - jugador.y) < 6) obst.push(k);
-        jugador.mover(dt, c * m.y + s * m.x, s * m.y - c * m.x, m.correr, obst);
+        const k = window.__gente?.pasoSigilo?.() ?? 1;   // en sigilo, agachado y despacio (js/gente.js)
+        jugador.mover(dt, (c * m.y + s * m.x) * k, (s * m.y - c * m.x) * k, m.correr && k === 1, obst);
       }
+      // Ante qué frena el tráfico: el jugador (o lo que conduce), la flota y los agentes y el coche patrulla.
       const frente = conduce ? [conduce, ...vehiculos] : [jugador, ...vehiculos];
+      const agentes = window.__policia?.marcas?.(); if (agentes?.length) frente.push(...agentes);
       vida.actualizar(dt, jugador.x, jugador.y, frente);
       if (fisica.actualizar(dt, conduce, jugador) === 'caida') bajar();
     }
@@ -177,6 +188,7 @@ async function arrancar() {
     hud.actualizar(dt, camara3, estado, vehiculos);
     taller?.actualizar(conduce, estado.x, estado.y);
 
+    window.__armas?.paso(dt);    // armas (js/armas.js): piedras y petardos en vuelo
     juego?.combate?.paso(dt);    // combate (js/combate/): rivales, golpes y vida
     juego?.misiones?.paso(dt);   // misiones (js/misiones/): después de mover, antes de dibujar
 

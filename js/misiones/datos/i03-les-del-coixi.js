@@ -13,8 +13,8 @@ export default {
   inicio: { en: ['voltes', 0, 0], radio: 10, texto: 'La Iaia quiere verte en los portales de Les Voltes',
     espera: { quien: 'iaia', en: ['voltes', 4, 3.3], rumbo: 200 } },
   actores: {
-    iaia: {}, vecinaRambla: { como: 'vecina', nombre: 'Una vecina', color: '#a04060' }, cliente: { como: 'cliente', nombre: 'Un cliente', color: '#1f618d', icono: true },
-    puntaire1: { como: 'vecina', nombre: 'Una puntaire', color: '#7d5a8c' }, puntaire2: { como: 'vecina', nombre: 'Otra puntaire', color: '#4a7a6a' },
+    iaia: {}, vecinaRambla: { como: 'vecina', figura: 'vecina', nombre: 'Una vecina', color: '#a04060' }, cliente: { como: 'cliente', figura: 'chico', nombre: 'Un cliente', color: '#1f618d', icono: true },
+    puntaire1: { como: 'vecina', figura: 'vecina-mayor', nombre: 'Una puntaire', color: '#7d5a8c' }, puntaire2: { como: 'vecina', figura: 'vecina-mayor', nombre: 'Otra puntaire', color: '#4a7a6a' },
   },
   pasos: [
     // 1. (Control) Tres recados.

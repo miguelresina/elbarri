@@ -7,7 +7,7 @@
 //
 // Lugar: Plaça de la Badalota. El mural no tiene lámina: es una pieza compuesta con el muro de la
 // lámina «Decorado 3», la figura de Robocop con megáfono y su estribillo (herramientas/laminas_cine.py).
-// La sábana que lo tapa es un plano azul. Los vecinos no tienen lámina: salen con el figurante genérico.
+// La sábana que lo tapa es un plano azul. Los vecinos son los genéricos de las láminas de personajes (sprites/vecino-mayor, vecina, vecina-mayor).
 import { dialogo } from './voz.js';
 const d = dialogo('iii6-tieso');
 
@@ -15,7 +15,7 @@ export default {
   origen: { x: 0.84, y: 53.84, rumbo: -56 },
   actores: {
     robocop: {}, nome: {}, trejo: {},
-    vecinos: { como: 'vecino' }, v2: { como: 'silbador' }, v3: { como: 'desconocido' }, iaia: {},
+    vecinos: { como: 'vecino' }, v2: { como: 'vecinaPanuelo' }, v3: { como: 'vecinaMayor' }, iaia: {},
   },
   decorados: [
     { tipo: 'lamina', imagen: 'mural', en: [8, -3.4], rumbo: 90, ancho: 7.4, alto: 0.3 },

@@ -18,7 +18,7 @@ export default {
 
   actores: {
     trejo: {}, smau: {}, robocop: {}, kcho: {}, brian: {},
-    v1: { como: 'vecino' }, v2: { como: 'silbador' }, v3: { como: 'vecino' },
+    v1: { como: 'vecinaMayor' }, v2: { como: 'chica' }, v3: { como: 'obrero' },
   },
   decorados: [
     { tipo: 'pared', en: [-6.4, 0], ancho: 70, altura: 30, color: '#0a0c16' },

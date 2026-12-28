@@ -69,6 +69,7 @@ export class FiguraPlana {
     this.fase = 0;
     this.vel = null;       // m/s, si quien lo mueve la da (segunVelocidad): marca la cadencia del paso
     this.vista = null;
+    this.pedales = null;   // en bici: fase del pedaleo (rad); null = montado de la cadera para arriba
     this.forzada = null;   // nombre de una figura del atlas que se enseña desde cualquier ángulo (cinemáticas)
     this.habla = 0;        // 0-1: boca abierta
     this._forma = '';
@@ -158,7 +159,12 @@ export class FiguraPlana {
 
     // Piernas: solo en las figuras de pie del giro.
     let corte = dePie ? CADERA : 0, pi = 0, pd = 0, xi = 0, xd = 0, sin = !dePie, baja = 0;
-    if (dePie && (clip === 'montado' || clip === 'sentado')) {
+    if (dePie && clip === 'montado' && this.pedales != null) {
+      // En bici se ve entero: las piernas recogidas hasta los pedales, subiendo y bajando por turnos al pedalear.
+      const s = Math.sin(this.pedales);
+      pi = 0.085 + s * 0.05; pd = 0.085 - s * 0.05;
+      if (nombre === 'lado') { xi = -0.05 - s * 0.04; xd = 0.05 + s * 0.04; }
+    } else if (dePie && (clip === 'montado' || clip === 'sentado')) {
       // Sobre un vehículo o un asiento, visto desde donde no hay dibujo sentado: de la cadera para arriba.
       sin = true;
       if (clip === 'sentado') baja = v.alto - (this.vistas.sentado?.alto ?? v.alto * 0.74);

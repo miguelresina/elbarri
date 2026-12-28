@@ -1,4 +1,5 @@
 // Hitos modelados a mano (ver docs/01-referencias-larboc.md). Proporciones aproximadas, no réplicas.
+import * as THREE from '../vendor/three.module.js';
 import { tono, gris, rect } from './geom.js';
 import { CAPA } from './texturas.js';
 import { cubiertaDosAguas, perfilCubierta } from './edificios.js';
@@ -86,10 +87,20 @@ function casaGiralda(m, mapa, partes, principal) {
     const alto = p === principal ? 11.6 : p.area > 500 ? 3.2 : 8;
     const base = Math.min(p.base, principal.base), top = base + alto;
     for (const mu of p.muros) {
-      if (mu.vecino && mu.vecino.marca === 'giralda') continue;
+      // Medianera con otra parte de la casa: antes no se dibujaba y entre cuerpos de distinta altura quedaba un hueco;
+      // ahora se cierra desde la azotea del vecino hasta la de esta parte (propuesta de Codex, 28-12).
+      const vecino = mu.vecino?.marca === 'giralda' ? mu.vecino : null;
+      const arranque = vecino ? Math.min(vecino.base, principal.base) + (vecino === principal ? 11.6 : vecino.area > 500 ? 3.2 : 8) : base - 1.2;
+      if (arranque >= top - 0.01) continue;
       const { a, b, nx, ny } = mu;
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      m.pared(a, b, base - 1.2, top, CAPA.v_sebka, l / 3, gris(1), 1 - (alto + 1.2) / 3, 1);
+      // La terraza baja (más de 500 m²) va de sillería, con un remate de piedra en el borde.
+      m.pared(a, b, arranque, top, p.area > 500 ? CAPA.silleria : CAPA.v_sebka, l / 3, gris(1), 1 - (top - arranque) / 3, 1);
+      if (vecino) continue;
+      if (p.area > 500 && l > 2) {
+        const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        m.bloque(a[0] + Math.cos(ang) * l / 2, a[1] + Math.sin(ang) * l / 2, l, 0.28, top - 0.12, top + 0.08, '#e1c59c', ang);
+      }
       if (p.area > 500 || l < 1.6) continue;
       const P = (s, f) => [a[0] + (b[0] - a[0]) * s / l + nx * f, a[1] + (b[1] - a[1]) * s / l + ny * f];
       const n = Math.max(1, Math.round(l / 3.4));
@@ -103,10 +114,22 @@ function casaGiralda(m, mapa, partes, principal) {
       banda(top - 0.9, top - 0.5, 0.14, crema);
       banda(top - 0.5, top, 0.5, '#4f7f63');
       m.plano4([...P(0, 0), top], [...P(0, 0.5), top], [...P(l, 0.5), top], [...P(l, 0), top], CAPA.teja_verde, 2);
-      for (let s = 0.45; s < l - 0.2; s += 1) { const q = P(s, -0.1); m.bloque(q[0], q[1], 0.5, 0.22, top, top + 0.85, crema, Math.atan2(b[1] - a[1], b[0] - a[0])); }
+      // Almenas: más separadas, más bajas y rematadas en punta (antes, bloques lisos de 85 cm cada metro).
+      for (let s = 0.45; s < l - 0.2; s += 1.35) {
+        const q = P(s, -0.1), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        m.bloque(q[0], q[1], 0.43, 0.27, top, top + 0.47, crema, ang);
+        m.cono(q[0], q[1], 0.29, top + 0.47, top + 0.75, 4, crema, ang + Math.PI / 4);
+      }
     }
-    const contorno = p.pts.map(q => [q[0], q[1], top]);
-    for (let i = 1; i + 1 < contorno.length; i++) m.plano3(contorno[0], contorno[i], contorno[i + 1], CAPA.azotea, 3);
+    // Azotea: triangulación de verdad del contorno (con sus patios). Un abanico desde el primer vértice tapaba el
+    // patio y la calle en las plantas cóncavas: en torno a (-20, 150) el jugador quedaba debajo del tejado.
+    const v2 = q => new THREE.Vector2(q[0], q[1]), patios = (p.huecos || []).map(h => h.map(v2));
+    const todos = [...p.pts, ...(p.huecos || []).flat()].map(q => [q[0], q[1], top]);
+    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(p.pts.map(v2), patios)) {
+      // Siempre mirando hacia arriba, sea cual sea el sentido del contorno.
+      const a = todos[i], b = todos[j], c = todos[k], arriba = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0;
+      m.plano3(a, arriba ? b : c, arriba ? c : b, CAPA.azotea, 3);
+    }
     p.techo = top + 0.9;
   }
   // Pórtico de arco de herradura con columnas rosadas, en la cara que mira al jardín (sur).

@@ -16,7 +16,7 @@ export default {
   inicio: { en: ['diables', 0, 0], radio: 10, texto: 'Cuarto domingo de agosto: el Clan te espera en el local de los diables' },
   actores: { kcho: { como: 'chaval', nombre: 'Kcho', color: '#2c2c34' }, brian: {}, smau: {}, robocop: {}, iaia: {}, yuri: {}, bigs: {}, nome: {},
     cap: { como: 'vecina', nombre: 'La cap de colla', color: '#b03a2e' },
-    cliente1: { como: 'cliente', nombre: 'Uno de la plaza', color: '#8e6f3e', icono: true }, cliente2: { como: 'cliente', nombre: 'Una de la cola', color: '#7d3c98', icono: true } },
+    cliente1: { como: 'cliente', figura: 'vecino-mayor', nombre: 'Uno de la plaza', color: '#8e6f3e', icono: true }, cliente2: { como: 'cliente', figura: 'vecina', nombre: 'Una de la cola', color: '#7d3c98', icono: true } },
   pasos: [
     // 1. (Control) Preparación.
     { tipo: 'control', id: 'c1', en: ['diables', 0, 0], rumbo: 0 },

@@ -7,8 +7,7 @@
 // réplicas de Labia y la narración son RELLENO A REVISAR POR EL AUTOR.
 // SIMPLIFICADO:
 // - Elegir bando son dos peleas a puños (paso `pelea`, dos rivales cada una; sin motos ni pólvora) en el local rival
-//   y una retirada que es una persecución a pie. Los pelaos sin recortable propio salen con el recortable genérico (el del silbido): falta un «pelao-tipo» del
-//   combate. Los viajes entre el solar, La Gornal, la cantera y Lemuria son fundidos.
+//   y una retirada que es una persecución a pie. Los pelaos rasos salen con los recortables `pelao-1` y `pelao-2`, alternando. Los viajes entre el solar, La Gornal, la cantera y Lemuria son fundidos.
 // - «Por nadie»: dos Labias (Nabil y el Macario; la mala repite) y el minijuego de batalla, dos turnos, con Brian.
 // - «Fingiendo»: tres réplicas (se perdona una duda; a la segunda, Melavo te echa y se repite), copiar los audios
 //   sin entrar en el cono del Gamba y avisar al Macario con dos toques antes de un tiempo. Deja `historia.prueba`.
@@ -48,7 +47,7 @@ export default {
   actores: { nabil: {}, brian: {}, smau: {},
     macario: { nombre: 'El Macario' }, frammy: { nombre: 'El Frammy' }, gamba: { nombre: 'El Gamba' }, lobo: { nombre: 'El Lobo' },
     melavo: { como: 'jony-melavo', nombre: 'Jony Melavo' }, madre: { como: 'vecina', nombre: 'La madre', color: '#7a4a5a' },
-    campeon1: { como: 'silbido-tipo', nombre: 'El campeón del silbido' }, campeon2: { como: 'vecino', nombre: 'El campeón de los pelaos', color: '#e8e8e8' },
+    campeon1: { como: 'silbido-tipo', nombre: 'El campeón del silbido' }, campeon2: { como: 'pelao-2', nombre: 'El campeón de los pelaos', color: '#e8e8e8' },
     rival: { como: 'vecino', nombre: 'Uno de ellos', color: '#555' } },
   pasos: [
     // 1. (Control) En el solar.
@@ -106,15 +105,15 @@ export default {
     { tipo: 'pelea', si: BANDO('silbido'), objetivo: 'Primera tanda: el Macario y el Frammy, en la puerta del bar', caido: PIERDES, huida: PIERDES, rivales: [
       { id: 'r1', quien: 'macario', nombre: 'El Macario', en: G(0, 0), salud: 45 }, { id: 'r2', quien: 'frammy', nombre: 'El Frammy', en: G(-3, 3), salud: 30 }] },
     { tipo: 'pelea', si: BANDO('silbido'), objetivo: 'Segunda tanda: los del almacén de las raves', caido: PIERDES, huida: PIERDES, rivales: [
-      { id: 'r3', quien: 'silbido-tipo', nombre: 'Un pelao', en: G(-8, 6) }, { id: 'r4', quien: 'silbido-tipo', nombre: 'Otro pelao', en: G(-11, 9) }] },
+      { id: 'r3', quien: 'pelao-1', nombre: 'Un pelao', en: G(-8, 6) }, { id: 'r4', quien: 'pelao-2', nombre: 'Otro pelao', en: G(-11, 9) }] },
     { tipo: 'pelea', si: BANDO('pelaos'), objetivo: 'Primera tanda: los de la caseta del solar', caido: PIERDES, huida: PIERDES, rivales: [
       { id: 'r1', quien: 'silbido-tipo', nombre: 'Uno del silbido', en: S(0, 0) }, { id: 'r2', quien: 'silbido-tipo', nombre: 'Otro del silbido', en: S(-3, 3) }] },
     { tipo: 'pelea', si: BANDO('pelaos'), objetivo: 'Segunda tanda: los primos de las scooters', caido: PIERDES, huida: PIERDES, rivales: [
       { id: 'r3', quien: 'silbido-tipo', nombre: 'Un primo de Nabil', en: S(-8, 6), salud: 45 }, { id: 'r4', quien: 'silbido-tipo', nombre: 'Otro primo', en: S(-11, 9) }] },
     { tipo: 'control', id: 'c5', si: BANDO('silbido'), en: G(-8, 6), rumbo: 0 },
     { tipo: 'control', id: 'c5b', si: BANDO('pelaos'), en: S(-8, 6), rumbo: 0 },
-    { tipo: 'actor', si: BANDO('silbido'), id: 'rival', en: G(4, 10), rumbo: 200 },
-    { tipo: 'actor', si: BANDO('pelaos'), id: 'rival', en: S(4, 10), rumbo: 200 },
+    { tipo: 'actor', si: BANDO('silbido'), id: 'rival', como: 'pelao-1', en: G(4, 10), rumbo: 200 },
+    { tipo: 'actor', si: BANDO('pelaos'), id: 'rival', como: 'silbido-tipo', en: S(4, 10), rumbo: 200 },
     { tipo: 'huir', si: CON_BANDO, de: 'rival', objeto: 'actor', objetivo: 'Defiende la retirada: que no te alcancen', campanas: 2, v: 5, radio: 1.5,
       perder: { distancia: 55, lejos: 30, segundos: 6 }, atrapado: { fallo: 'Te alcanzan entre tres. Pierdes la pelea.' } },
     { tipo: 'quitar', si: CON_BANDO, actor: 'rival' },

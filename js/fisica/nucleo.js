@@ -389,7 +389,8 @@ function impulsar(v, p, nx, ny, j) {
 function golpeTrafico(c, dv, nx, ny) {
   if (dv < 4) return;
   c.golpes = (c.golpes || 0) + dv - 4;
-  const estado = c.golpes > 30 ? 2 : c.golpes > 6 ? 1 : 0;
+  // Abollado desde un golpe de unos 25 km/h (antes hacían falta más de 35 y un alcance a 56 km/h podía no marcarlo).
+  const estado = c.golpes > 30 ? 2 : c.golpes > 3 ? 1 : 0;
   const co = Math.cos(c.rumbo), sn = Math.sin(c.rumbo);
   c.abolladura = [-(nx * co + ny * sn), -(-nx * sn + ny * co)];
   if (estado > (c.dano || 0)) { c.dano = estado; c.danoNuevo = true; }

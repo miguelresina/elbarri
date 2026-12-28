@@ -125,6 +125,8 @@ export class Flota {
       if (f) {
         // Sentado, la figura plana va de la cadera para arriba; de pie en la tabla, entera, y da zancadas al impulsarse.
         if (sentado) f.poner(f.plana ? 'montado' : 'sentado');
+        // En bici, la figura plana enseña las piernas y pedalea según la velocidad (dos vueltas de pedal por cada 5 m).
+        if (f.plana) f.pedales = v.tipo === 'bici' ? (f.pedales || 0) + Math.abs(velocidad(v)) * dt * 2.5 : null;
         else if (f.plana && empuja) { f.poner('andar'); f.animar(dt); }
         else f.poner('reposo');
         if (!f.plana) f.animar?.(0);
@@ -133,6 +135,7 @@ export class Flota {
       // La cadera de la figura queda a la altura del asiento: el origen (los pies) baja lo que mide de cadera a suelo.
       const cadera = CADERA * (f.vistas.frente?.alto || f.datos.altura || 1.75);
       g.position.set(con[0], con[2] - cadera, -con[1]).applyEuler(m.rotation).add(m.position);
+      f.pedales = null;
       f.poner('montado');
     }
   }
@@ -143,6 +146,7 @@ export class Flota {
     this.jinete = null;
     jugador.grupo.rotation.set(0, jugador.rumbo, 0);
     for (const p of jugador.piernas) p.rotation.z = 0;
+    if (jugador.figura?.plana) jugador.figura.pedales = null;
   }
 
   /** Un paso de simulación a PASO segundos. */

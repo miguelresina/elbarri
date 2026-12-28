@@ -25,7 +25,7 @@ export default {
   inicio: { en: ['banco', 0, 0], radio: 10, texto: 'Festa Major. Robocop ha anunciado que hoy te detiene delante de las autoridades: Plaça de la Badalota',
     espera: { quien: 'nome', en: ['banco', 3, 2], rumbo: 200 } },
   actores: { nome: {}, yuri: {}, robocop: {}, iaia: {}, smau: {},
-    jubilado: { como: 'vecino', nombre: 'Un jubilado', color: '#8a7a5a' }, alcalde: { como: 'vecino', nombre: 'El alcalde', color: '#3a3a44' } },
+    jubilado: { como: 'vecino', figura: 'vecino-mayor', nombre: 'Un jubilado', color: '#8a7a5a' }, alcalde: { como: 'vecino', nombre: 'El alcalde', color: '#3a3a44' } },
   pasos: [
     // 1. (Control) Antes de la cercavila: la lona, el cordel y la sábana.
     { tipo: 'control', id: 'c1', en: ['banco', 0, 0], rumbo: 0 },

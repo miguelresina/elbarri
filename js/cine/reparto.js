@@ -54,9 +54,14 @@ export const REPARTO = {
   lobo: { nombre: 'El Lobo', color: '#c0c6d0', plano: 'lobo', escala: 1.04, piel: '#d9a37c', pelo: '#3b2a1e', peinado: 'corto', ropa: '#6d7078', pantalon: '#f2f2f2' },
   chofer: { nombre: 'Un chófer de la nave', color: '#ffe066', plano: 'nave-tipo', piel: '#d9a37c', pelo: '#222', peinado: 'gorra', gorro: '#222', ropa: '#f2c81e', pantalon: '#26365c' },
   silbador: { nombre: 'Uno del silbido', color: '#7fe08a', plano: 'silbido-tipo', piel: '#a8744e', pelo: '#15110e', peinado: 'gorra', gorro: '#15110e', ropa: '#17171a', pantalon: '#17171a' },
-  // Sin lámina propia: los vecinos y el desconocido del banco salen con el figurante genérico.
-  vecino: { nombre: 'Vecinos', color: '#f0e0c0', plano: 'cliente', piel: '#e3b79a', pelo: '#6b4527', peinado: 'corto', ropa: '#6d6a66', pantalon: '#55607a' },
-  desconocido: { nombre: 'Un chaval', color: '#cfd6e6', plano: 'cliente', piel: '#e3b79a', pelo: '#6b4527', peinado: 'corto', ropa: '#6d6a66', pantalon: '#55607a' },
+  // Vecinos genéricos (láminas de personajes/referencias/laminas/npc/, atlas en sprites/<plano>/). `vecino` es quien
+  // habla por todos; el desconocido del banco es el chico joven.
+  vecino: { nombre: 'Vecinos', color: '#f0e0c0', plano: 'vecino-mayor', soloJuego: true, piel: '#e3b79a', pelo: '#bdbdbd', peinado: 'gorra', gorro: '#6b4a33', ropa: '#5a3d2b', pantalon: '#4a3628' },
+  vecinaMayor: { nombre: 'Una vecina', color: '#f0e0c0', plano: 'vecina-mayor', soloJuego: true, piel: '#e3b79a', pelo: '#9a96a0', peinado: 'mono', ropa: '#7a2f3a', falda: '#3a2a2a', pantalon: '#3a2a2a' },
+  vecinaPanuelo: { nombre: 'Una vecina', color: '#f0e0c0', plano: 'vecina', soloJuego: true, piel: '#d9a37c', pelo: '#c9ad85', peinado: 'corto', ropa: '#3f4a2e', pantalon: '#3c5078' },
+  obrero: { nombre: 'Un vecino', color: '#f0e0c0', plano: 'obrero', soloJuego: true, piel: '#e3b79a', pelo: '#6b4527', peinado: 'corto', ropa: '#3c4a78', pantalon: '#3c4a78' },
+  chica: { nombre: 'Una chica', color: '#f0e0c0', plano: 'chica', soloJuego: true, piel: '#e3b79a', pelo: '#c8648c', peinado: 'corto', ropa: '#e8b830', pantalon: '#26262a' },
+  desconocido: { nombre: 'Un chaval', color: '#cfd6e6', plano: 'chico', soloJuego: true, piel: '#8a5a3c', pelo: '#1c1612', peinado: 'corto', ropa: '#b8343a', pantalon: '#6a6a6e' },
   // Sin lámina: los Mossos salen con el maniquí.
   agente: { nombre: 'Mosso', color: '#9db7ff', sinModelo: true, glb: null, piel: '#d9a37c', pelo: '#2e1f16', peinado: 'gorra', gorro: '#16203a', visera: '#16203a', ropa: '#1c2a55', pantalon: '#16203a', zapatos: '#111' },
   generico: {

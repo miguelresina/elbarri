@@ -1,12 +1,27 @@
 // Cielo, luz mediterránea, niebla, sombras proyectadas y sombras «blob».
 import * as THREE from '../vendor/three.module.js';
 
-const DIA = { cenit: '#4f86cf', horizonte: '#bdd5ec', sol: '#fff0cf', luz: 2.0, amb: 1.55, dir: [0.55, 0.75, 0.45] };
-const TARDE = { cenit: '#4a5f9c', horizonte: '#eeb088', sol: '#ff9d4d', luz: 1.9, amb: 1.1, dir: [-0.85, 0.3, 0.42] };
+// Luz de antes (?graficos=0): mucha luz de ambiente y poco sol, sin curva de tono; todo queda claro y plano.
+const DIA_PLANO = { cenit: '#4f86cf', horizonte: '#bdd5ec', sol: '#fff0cf', luz: 2.0, amb: 1.55, dir: [0.55, 0.75, 0.45], niebla: [420, 1700] };
+const TARDE_PLANO = { cenit: '#4a5f9c', horizonte: '#eeb088', sol: '#ff9d4d', luz: 1.9, amb: 1.1, dir: [-0.85, 0.3, 0.42], niebla: [420, 1700] };
+// Luz mejorada: sol fuerte y ambiente azulado más bajo (las caras en sombra se distinguen de las soleadas), curva de
+// tono de cine para que lo muy claro no se queme, cielo más hondo con bruma en el horizonte y niebla que empieza antes.
+const DIA = { cenit: '#1c55b4', horizonte: '#bfd6ee', sol: '#fff1d4', luz: 4.0, amb: 0.8, cieloAmb: '#a9c8ff', sueloAmb: '#a88c5e', dir: [0.55, 0.75, 0.45], niebla: [240, 1900], exposicion: 0.74 };
+const TARDE = { cenit: '#31468f', horizonte: '#f1ae82', sol: '#ff9a4c', luz: 4.2, amb: 0.7, cieloAmb: '#a9b6ee', sueloAmb: '#a87250', dir: [-0.85, 0.3, 0.42], niebla: [220, 1800], exposicion: 0.8 };
+// Variante propuesta por Codex (?luz=suave), para comparar: más luz de ambiente y niebla desde muy cerca (58 m).
+const DIA_SUAVE = { ...DIA, luz: 3.05, amb: 2.05, cieloAmb: '#d1e4ff', sueloAmb: '#f4ceb2', niebla: [58, 1050], exposicion: 0.88 };
+const TARDE_SUAVE = { ...TARDE, luz: 3.45, amb: 1.53, cieloAmb: '#c8d4ff', sueloAmb: '#e6ae89', niebla: [55, 960], exposicion: 0.8 };
 
 export class Ambiente {
-  constructor(escena, renderer, sombras) {
+  /** mejoras = false (?graficos=0) deja la luz, el cielo y las sombras como estaban antes de la mejora gráfica. */
+  constructor(escena, renderer, sombras, mejoras = true) {
     this.sombras = sombras;
+    this.mejoras = mejoras;
+    this.renderer = renderer;
+    const suave = typeof location !== 'undefined' && new URLSearchParams(location.search).get('luz') === 'suave';
+    this.DIA = !mejoras ? DIA_PLANO : suave ? DIA_SUAVE : DIA; this.TARDE = !mejoras ? TARDE_PLANO : suave ? TARDE_SUAVE : TARDE;
+    if (mejoras) renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.lado = mejoras ? 2048 : 1024;   // lado del mapa de sombras
     this.niebla = new THREE.Fog(DIA.horizonte, 420, 1700);
     escena.fog = this.niebla;
     escena.background = new THREE.Color(DIA.horizonte);
@@ -16,27 +31,42 @@ export class Ambiente {
     escena.add(this.hemi, this.sol, this.sol.target);
     if (sombras) {
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.shadowMap.type = mejoras ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
       this.sol.castShadow = true;
       const s = this.sol.shadow;
-      s.mapSize.set(1024, 1024);
+      s.mapSize.set(this.lado, this.lado);
       s.camera.left = s.camera.bottom = -60;
       s.camera.right = s.camera.top = 60;
       s.camera.near = 1; s.camera.far = 320;
       s.bias = -0.0006;
       s.normalBias = 0.12;
     }
-    this.uniformes = { cenit: { value: new THREE.Color() }, horizonte: { value: new THREE.Color() }, colorSol: { value: new THREE.Color() }, dirSol: { value: new THREE.Vector3() } };
+    this.uniformes = { cenit: { value: new THREE.Color() }, horizonte: { value: new THREE.Color() }, colorSol: { value: new THREE.Color() }, dirSol: { value: new THREE.Vector3() },
+      uNubes: { value: 0 }, uBruma: { value: mejoras ? 1 : 0 } };
     this.cielo = new THREE.Mesh(new THREE.SphereGeometry(1900, 24, 12), new THREE.ShaderMaterial({
       uniforms: this.uniformes, side: THREE.BackSide, depthWrite: false, fog: false,
       vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform vec3 cenit, horizonte, colorSol, dirSol; varying vec3 vDir;
+      fragmentShader: `uniform vec3 cenit, horizonte, colorSol, dirSol; uniform float uNubes, uBruma; varying vec3 vDir;
+        float azarN(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(azarN(i), azarN(i + vec2(1.0, 0.0)), f.x), mix(azarN(i + vec2(0.0, 1.0)), azarN(i + vec2(1.0, 1.0)), f.x), f.y); }
         void main() {
           vec3 d = normalize(vDir);
-          vec3 c = mix(horizonte, cenit, pow(clamp(d.y, 0.0, 1.0), 0.55));
+          float h = clamp(d.y, 0.0, 1.0);
+          vec3 c = mix(horizonte, cenit, pow(h, mix(0.55, 0.42, uBruma)));
+          // Bruma clara pegada al horizonte: es el color de la niebla, así el fondo lejano se funde con el cielo.
+          c = mix(c, horizonte, uBruma * exp(-h * 14.0) * 0.6);
           float s = max(dot(d, dirSol), 0.0);
-          c += colorSol * (pow(s, 900.0) * 1.5 + pow(s, 12.0) * 0.18);
+          c += colorSol * (pow(s, 900.0) * 1.5 + pow(s, 12.0) * 0.18 + uBruma * pow(s, 3.0) * 0.07);
+          if (uNubes > 0.0 && d.y > 0.02) {
+            // Nubes altas y ralas: cuatro octavas de ruido sobre un plano, más finas hacia el horizonte.
+            vec2 p = d.xz / (d.y + 0.12) * 1.6;
+            float n = ruido(p) * 0.5 + ruido(p * 2.1 + 7.3) * 0.26 + ruido(p * 4.3 + 1.7) * 0.15 + ruido(p * 8.9) * 0.09;
+            float nube = smoothstep(0.56, 0.82, n) * smoothstep(0.02, 0.22, d.y) * uNubes;
+            c = mix(c, mix(horizonte, vec3(1.0), 0.75) + colorSol * 0.08, nube * 0.8);
+          }
           gl_FragColor = vec4(c, 1.0);
+          #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
     }));
@@ -47,8 +77,13 @@ export class Ambiente {
     this.luz(false);
   }
 
+  /** Lo que depende del perfil de calidad: nubes en el cielo (medio y alto). */
+  calidad(p) { this.uniformes.uNubes.value = this.mejoras && p.nubes ? 1 : 0; }
+
   luz(tarde) {
-    const a = tarde ? TARDE : DIA;
+    const a = tarde ? this.TARDE : this.DIA;
+    this.niebla.near = a.niebla[0]; this.niebla.far = a.niebla[1];
+    if (this.mejoras) { this.renderer.toneMappingExposure = a.exposicion; this.hemi.color.set(a.cieloAmb); this.hemi.groundColor.set(a.sueloAmb); }
     this.niebla.color.set(a.horizonte);
     this.escena.background.set(a.horizonte);
     this.sol.color.set(a.sol); this.sol.intensity = a.luz;
@@ -63,7 +98,7 @@ export class Ambiente {
   seguir(camara, x, y, z) {
     this.cielo.position.copy(camara.position);
     // Ajuste a una rejilla para que el borde de las sombras no hierva al andar.
-    const k = 120 / 1024 * 2;
+    const k = 120 / this.lado * 2;
     const t = this.sol.target.position.set(Math.round(x / k) * k, z, -Math.round(y / k) * k);
     this.sol.position.copy(this.dir).multiplyScalar(150).add(t);
     this.sol.target.updateMatrixWorld();

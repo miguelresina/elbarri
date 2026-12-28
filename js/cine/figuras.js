@@ -279,7 +279,8 @@ export async function crearActor(id, sobre = {}, juego = null) {
   if (def.plano) {
     // Primero el atlas de cinemáticas (sprites/cine/<quien>: giro más las poses de las láminas extra,
     // lo genera herramientas/laminas_cine.py); si no existe, el del juego (sprites/<quien>).
-    for (const atlas of [`cine/${def.plano}`, def.plano]) {
+    // Con `soloJuego` (personajes genéricos, sin poses de cinemática) se pide solo el del juego, sin el 404 del primero.
+    for (const atlas of def.soloJuego ? [def.plano] : [`cine/${def.plano}`, def.plano]) {
       try { return actorPlano(await crearFiguraPlana(atlas, juego?.ambiente)); } catch { /* el siguiente */ }
     }
     console.warn(`cine: sin recortable para ${id}; uso el maniquí`);

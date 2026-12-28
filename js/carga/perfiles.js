@@ -9,10 +9,11 @@ export const PERFILES = {
     suelo: 140,         // calles, aceras y raíles en relieve (más lejos, pintados en el terreno)
     mobiliario: 70,     // farolas, bancos, terrazas, coches aparcados
     arboles: 80, arbolesLejos: 280, densidadArboles: 0.7, densidadArbolesLejos: 0.4,
-    cepas: 400, radioCepas: 34,
+    cepas: 400, radioCepas: 35,
     terreno: [170, 800], // hasta aquí malla de 10 m y de 20 m; después, de 40 m
-    peatones: 10, coches: 5,
+    peatones: 10, coches: 6,
     sombras: false, dprMax: 1, dprMin: 0.6, atlas: 128, texSuelo: 1024,
+    adornos: false, nubes: false, grano: 0,   // mejora gráfica: sin nubes ni grano de detalle (y sin bordes suavizados, ver principal.js)
     presupuestoMs: 3, techoMB: 60,
   },
   medio: {
@@ -20,19 +21,21 @@ export const PERFILES = {
     // más cargadas del casco, que rozaban o pasaban los 300 mil del presupuesto.
     completo: 110, detalle: 70, plano: 300, suelo: 220, mobiliario: 120,
     arboles: 140, arbolesLejos: 460, densidadArboles: 1, densidadArbolesLejos: 0.6,
-    cepas: 700, radioCepas: 42,
+    cepas: 700, radioCepas: 46,
     terreno: [260, 1000],
-    peatones: 16, coches: 8,
+    peatones: 16, coches: 10,
     sombras: false, dprMax: 1.5, dprMin: 0.7, atlas: 256, texSuelo: 2048,
+    adornos: false, nubes: true, grano: 1,
     presupuestoMs: 4, techoMB: 100,
   },
   alto: {
     completo: 380, detalle: 380, plano: 900, suelo: 600, mobiliario: 300,
     arboles: 260, arbolesLejos: 800, densidadArboles: 1, densidadArbolesLejos: 1,
-    cepas: 1400, radioCepas: 58,
+    cepas: 1400, radioCepas: 65,
     terreno: [640, 1400],
-    peatones: 24, coches: 10,
+    peatones: 24, coches: 14,
     sombras: true, dprMax: 2, dprMin: 1, atlas: 256, texSuelo: 2048,
+    adornos: true, nubes: true, grano: 1,   // adornos: jardineras y toldos de fachada (añaden caras: solo aquí)
     presupuestoMs: 5, techoMB: 220,
   },
 };

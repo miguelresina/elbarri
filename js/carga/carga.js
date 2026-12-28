@@ -2,6 +2,7 @@
 // sombras), contador ?fps ampliado y robustez de móvil (contexto perdido, página oculta).
 // Un único punto de entrada: `await iniciarCarga({...})` antes de dejar jugar.
 import { PERFILES, NOMBRES, calidad, elegirPerfil, recordarPerfil, esMovil } from './perfiles.js';
+import { granoMundo } from '../texturas.js';
 
 const avisar = (nombre, detalle) => dispatchEvent(new CustomEvent(nombre, { detail: detalle }));
 
@@ -69,6 +70,9 @@ export async function iniciarCarga({ renderer, escena, camara3, mundo, ambiente,
     const con = quiere && sombrasPosibles;
     renderer.shadowMap.enabled = con;
     if (ambiente && ambiente.sol) ambiente.sol.castShadow = con;
+    // Mejora gráfica por perfil: nubes del cielo y grano de detalle de fachadas y suelos (?graficos=0 los apaga).
+    ambiente?.calidad?.(p);
+    granoMundo.value = ambiente?.mejoras ? p.grano || 0 : 0;
     techoDpr = Infinity;
     dpr = -1;
     ponerDpr(Math.min(dprPantalla(), p.dprMax));

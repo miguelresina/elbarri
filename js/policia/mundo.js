@@ -1,12 +1,13 @@
 // La policía en el mapa: agentes a pie que te buscan y un coche patrulla cuando vas en vehículo.
 // IA mínima: van en línea recta hacia donde te ven (o donde te vieron) y rodean lo que les para.
 import * as THREE from '../../vendor/three.module.js';
-import { modeloTorso, modeloPierna, modeloVehiculo } from '../modelos.js';
+import { crearAgente, crearCochePatrulla, SPRITE_AGENTE } from './figura.js';
 import { CFG, agentesPara } from './logica.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-export function crearMundo({ juego, azar }) {
+export function crearMundo({ juego, azar, sprite = SPRITE_AGENTE }) {
+  let ropa = sprite;   // nombre del recortable del agente, o null (muñeco de uniforme)
   const { mapa, escena, jugador } = juego;
   const material = juego.mundo.material;
   const geos = {};
@@ -16,13 +17,7 @@ export function crearMundo({ juego, azar }) {
   const vista = { x: jugador.x, y: jugador.y };   // dónde te vieron por última vez
   const objetivo = () => juego.conduce || jugador;
 
-  function figura() {
-    const g = new THREE.Group();
-    g.add(new THREE.Mesh(geo('t', () => modeloTorso('#1f2f55', '#16203a')), material));
-    for (const z of [-0.14, 0.14]) { const p = new THREE.Mesh(geo('p', () => modeloPierna('#1b2238')), material); p.position.set(0, 0.86, z); g.add(p); g.userData[z < 0 ? 'a' : 'b'] = p; }
-    escena.add(g);
-    return g;
-  }
+  const figura = () => crearAgente({ escena, material, planos: juego.planos, sprite: ropa });
   const colocar = (o, alto = 0.07) => { o.grupo.position.set(o.x, mapa.alturaEn(o.x, o.y) + alto, -o.y); o.grupo.rotation.y = o.rumbo; };
 
   /** ¿Hay un edificio entre los dos puntos? */
@@ -48,7 +43,8 @@ export function crearMundo({ juego, azar }) {
   }
   function ponerAgente(x, y) {
     const p = x === undefined ? sitio(vista.x, vista.y, CFG.nacer[0] + azar() * (CFG.nacer[1] - CFG.nacer[0]), 0.6) : { x, y };
-    const a = { x: p.x, y: p.y, rumbo: 0, rodeo: 0, lado: 1, fase: azar() * 6, ronda: null, tRonda: 0, llegado: false, cerca: Infinity, tAtasco: 0, grupo: figura() };
+    const a = { x: p.x, y: p.y, rumbo: 0, rodeo: 0, lado: 1, fase: azar() * 6, ronda: null, tRonda: 0, llegado: false, cerca: Infinity, tAtasco: 0, fig: figura() };
+    a.grupo = a.fig.grupo;
     colocar(a);
     agentes.push(a);
     return a;
@@ -61,6 +57,11 @@ export function crearMundo({ juego, azar }) {
     let ang = Math.atan2(ty - o.y, tx - o.x);
     if (o.rodeo > 0) { o.rodeo -= dt; ang += o.lado * 1.35; }
     const paso = v * dt, r = mapa.expulsar(o.x + Math.cos(ang) * paso, o.y + Math.sin(ang) * paso, radio);
+    // Los coches del tráfico (js/vida.js) no se atraviesan: se les pasa por el lado.
+    for (const c of juego.vida?.coches || []) {
+      const dx = r.x - c.x, dy = r.y - c.y, d = Math.hypot(dx, dy), hueco = radio + 1.5;
+      if (d < hueco && d > 1e-3) { r.x = c.x + dx / d * hueco; r.y = c.y + dy / d * hueco; }
+    }
     if (mapa.edificioEn(r.x, r.y)) { o.rodeo = 0.9; o.lado = -o.lado; return 0; }
     const hecho = Math.hypot(r.x - o.x, r.y - o.y);
     if (hecho < paso * 0.45 && o.rodeo <= 0) { o.rodeo = 1.1; o.lado = azar() < 0.5 ? -1 : 1; }
@@ -77,11 +78,8 @@ export function crearMundo({ juego, azar }) {
     while (agentes.length > quiero) quitar(agentes.pop());
     // Coche patrulla: sale si vas en vehículo con bastantes campanas; si te bajas, se queda donde esté.
     if (enCoche && nivel >= CFG.cocheDesde && !coche) {
-      const p = sitio(o.x, o.y, 70, 1.6), g = new THREE.Group();
-      g.add(new THREE.Mesh(geo('c', () => modeloVehiculo('utilitario', '#f4f6f7')), material));
-      const luz = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.18, 1.1), new THREE.MeshBasicMaterial({ color: '#3b6cff' }));
-      luz.position.set(-0.5, 1.68, 0); g.add(luz); escena.add(g);
-      coche = { x: p.x, y: p.y, rumbo: Math.atan2(o.y - p.y, o.x - p.x), v: 0, rodeo: 0, lado: 1, grupo: g, luz };
+      const p = sitio(o.x, o.y, 70, 1.6), c = crearCochePatrulla({ escena, material });
+      coche = { x: p.x, y: p.y, rumbo: Math.atan2(o.y - p.y, o.x - p.x), v: 0, rodeo: 0, lado: 1, grupo: c.grupo, destello: c.destello };
     }
     if (coche && nivel < CFG.cocheDesde) { quitar(coche); coche = null; }
 
@@ -110,7 +108,7 @@ export function crearMundo({ juego, azar }) {
         }
       } else { a.cerca = Infinity; a.tAtasco = 0; }
       a.fase += hecho * 3.2;
-      a.grupo.userData.a.rotation.z = Math.sin(a.fase) * 0.5; a.grupo.userData.b.rotation.z = -Math.sin(a.fase) * 0.5;
+      a.fig.andar(a.fase, hecho / Math.max(dt, 1e-4), dt);
       colocar(a);
       const d = dist(a, o);
       if (enCoche ? d < 2.6 + o.t.radio && Math.abs(o.v) < 2 : d < 1.5) pillado = true;
@@ -124,7 +122,7 @@ export function crearMundo({ juego, azar }) {
       if (d < 7) coche.v = Math.min(coche.v, 4);
       if (coche.v > 0.1) mover(coche, loVe ? o.x : vista.x, loVe ? o.y : vista.y, coche.v, dt, 1.3);
       colocar(coche, 0.05);
-      coche.luz.material.color.set(Math.floor(performance.now() / 180) % 2 ? '#3b6cff' : '#ff3b3b');
+      coche.destello();
       if (enCoche && d < 4.2 + o.t.radio && Math.abs(o.v) < 4) pillado = true;
     }
     if (visto) { vista.x = o.x; vista.y = o.y; }
@@ -133,6 +131,9 @@ export function crearMundo({ juego, azar }) {
 
   return {
     agentes, vista, paso, limpiar, ponerAgente, seVen,
+    /** Cambia todos los agentes al recortable `nombre` (sprites/<nombre>/) o, con null, al muñeco de uniforme. */
+    vestir(nombre) { ropa = nombre || null; return Promise.all(agentes.map(a => a.fig.vestir(ropa))); },
+    get ropa() { return agentes.map(a => a.fig.ropa || 'uniforme'); },
     get coche() { return coche; },
     marcarVista(x, y) { vista.x = x; vista.y = y; },
     ocultar(si) { for (const a of agentes) a.grupo.visible = !si; if (coche) coche.grupo.visible = !si; },

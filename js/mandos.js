@@ -5,6 +5,7 @@
 // (principal, física, sonido, cinemáticas) y lleva a los menús los que eran botones sueltos.
 import { partida } from './guardado/estado.js';
 import * as gente from './gente.js';
+import armas from './armas.js';
 
 const SEG = 'env(safe-area-inset-';
 const CSS = `
@@ -69,38 +70,36 @@ function aviso(texto) {
   tAviso = setTimeout(() => (a.style.opacity = 0), 2200);
 }
 
-// ---------- Acciones del protagonista (provisionales: aún no hay combate ni robo de verdad) ----------
-function peatonCercano(radio = 2.6) {
-  const J = juego(), j = J?.jugador, lista = J?.vida?.peatones;
-  if (!j || !Array.isArray(lista) || J.conduce) return null;
-  let mejor = null, md = radio;
-  for (const p of lista) { const d = Math.hypot(p.x - j.x, p.y - j.y); if (d < md) { md = d; mejor = p; } }
-  return mejor;
-}
+// ---------- Acciones del protagonista (js/gente.js y js/armas.js) ----------
 const emitir = (tipo, datos = {}) => dispatchEvent(new CustomEvent('accion:' + tipo, { detail: datos }));
 
 export const ACCIONES = {
+  /** El botón rosa: con tirachinas o petardos, dispara; con puños o palo, golpea (en una pelea, al rival; si no, a la gente). */
   pegar() {
-    if (window.__combate?.golpe?.()) return;   // en una pelea (js/combate/), «Pegar» es el puñetazo
     const J = juego();
     if (J?.conduce) return aviso('Bájate primero');
-    // A la gente de la calle (js/gente.js): cae, huye o se revuelve, y los que lo ven salen corriendo.
+    const a = armas.usar();
+    if (a) { if (a.aviso) aviso(a.aviso); return; }
+    if (window.__combate?.golpe?.()) return;   // en una pelea (js/combate/), es el golpe al rival
     const r = gente.pegar();
     if (r.espera) return;
-    if (!r.acierto) { emitir('pegar', { acierto: false }); return aviso('Puñetazo al aire: no hay nadie cerca'); }
-    emitir('pegar', { acierto: true, x: r.x, y: r.y });
+    if (!r.acierto) { emitir('pegar', { acierto: false }); return aviso(armas.actual === 'palo' ? 'Palo al aire: no hay nadie cerca' : 'Puñetazo al aire: no hay nadie cerca'); }
+    if (!r.callado) emitir('pegar', { acierto: true, x: r.x, y: r.y });   // la policía escucha este
     aviso(r.frase);
   },
   robar() {
-    const J = juego(), p = peatonCercano();
-    if (J?.conduce) return aviso('Bájate primero');
-    if (!p) return aviso('No hay a quién robar: acércate a alguien');
-    const botin = 5 + Math.floor(Math.random() * 36);
-    try { partida.hacer('dinero', { sucio: botin }); } catch { /* sin guardado */ }
-    emitir('robar', { botin, x: p.x, y: p.y });
-    gente.trasRobo(p);
-    aviso(`Le quitas ${botin} € (dinero sucio)`);
+    if (juego()?.conduce) return aviso('Bájate primero');
+    const r = gente.robar();
+    aviso(r.nadie ? 'No hay a quién robar: acércate a alguien' : r.texto);
   },
+  atracar() {
+    if (juego()?.conduce) return aviso('Bájate primero');
+    const r = gente.atracar();
+    aviso(r.nadie ? 'No hay a quién atracar: ponte delante de alguien' : r.texto);
+  },
+  sigilo() { aviso(gente.sigilo() ? 'Sigilo: agachado y despacio. Roba por la espalda' : 'Te pones de pie'); },
+  arma() { armas.cambiar(); const e = armas.estado(); aviso('En la mano: ' + e.nombre + (e.actual === 'tirachinas' ? ` (${e.piedras} piedras)` : e.actual === 'petardos' ? ` (${e.petardos})` : '')); },
+  comprar(que) { aviso(armas.comprar(que).texto); },
   fumar() {
     const lienzo = $('lienzo');
     lienzo.style.filter = 'saturate(1.5) hue-rotate(-12deg) blur(0.7px)';
@@ -155,11 +154,19 @@ const opciones = () => {
     $('cine-b-juego') && ['Galería', 'escenas de la historia', () => pulsar('cine-b-juego') || $('cine-b-juego').click()],
   ];
 };
-const acciones = () => [
-  ['Pegar', 'a quien tengas al lado', ACCIONES.pegar],
-  ['Robar', 'a quien tengas al lado', ACCIONES.robar],
-  ['Fumarse un porro', '', ACCIONES.fumar],
-];
+const acciones = () => {
+  const e = armas.estado(), A = armas.ARMAS;
+  return [
+    [`Arma: ${e.nombre}`, 'toca para cambiar' + (e.tirachinas ? ` · ${e.piedras} piedras` : '') + (e.petardos ? ` · ${e.petardos} petardos` : ''), ACCIONES.arma],
+    ['Robar', gente.pasoSigilo() < 1 ? 'por la espalda no se entera' : 'de un tirón: se entera', ACCIONES.robar],
+    ['Atracar', 'al que tengas delante; mejor con un arma', ACCIONES.atracar],
+    [gente.pasoSigilo() < 1 ? 'Sigilo: sí' : 'Sigilo: no', 'agachado y despacio', ACCIONES.sigilo],
+    !e.tirachinas && ['Comprar tirachinas', `${A.tirachinas.precio} €, con ${A.tirachinas.lote} piedras`, () => ACCIONES.comprar('tirachinas')],
+    e.tirachinas && [`Comprar ${A.tirachinas.lote} piedras`, `${A.tirachinas.precioLote} €`, () => ACCIONES.comprar('piedras')],
+    [`Comprar ${A.petardos.lote} petardos`, `${A.petardos.precioLote} €`, () => ACCIONES.comprar('petardos')],
+    ['Fumarse un porro', '', ACCIONES.fumar],
+  ];
+};
 
 // ---------- Luz según la hora del juego (un día dura 24 minutos) ----------
 function luzPorHora() {
@@ -187,6 +194,17 @@ function montar() {
   if (inicio) new MutationObserver(ver).observe(inicio, { attributes: true });
   ver();
   $('tactil')?.addEventListener('pointerdown', cerrar, true);
+  // El botón rosa dice lo que hace con el arma que se lleva.
+  addEventListener('armas:cambio', e => { pegar.textContent = e.detail?.boton || 'Pegar'; });
+  // Teclado: K golpe o disparo (en una pelea lo lleva js/combate/), X cambia de arma, C sigilo, G robar, T atracar.
+  addEventListener('keydown', e => {
+    if (e.repeat || !inicio?.hidden || /INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '')) return;
+    if (e.code === 'KeyK' && !window.__combate?.activa) ACCIONES.pegar();
+    else if (e.code === 'KeyX') ACCIONES.arma();
+    else if (e.code === 'KeyC') ACCIONES.sigilo();
+    else if (e.code === 'KeyG') ACCIONES.robar();
+    else if (e.code === 'KeyT') ACCIONES.atracar();
+  });
   setInterval(luzPorHora, 2000);
   window.__mandos = { acciones: ACCIONES, cerrar };
 }

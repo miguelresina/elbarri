@@ -41,7 +41,7 @@ function montar(juego) {
     },
     lugares: () => mundo.lugares.map(({ tipo, id, nombre, x, y, activo }) => ({ tipo, id, nombre, x, y, abierto: activo() })),
     cercano: () => { const c = mundo.cercano(); return c && { tipo: c.tipo, id: c.id, nombre: c.nombre, verbo: c.verbo }; },
-    clientes: () => mundo.clientes.map(({ id, nombre, punto, x, y, producto, cantidad, secreta, guion }) => ({ id, nombre, punto, x, y, producto, cantidad, secreta, guion })),
+    clientes: () => mundo.clientes.map(({ id, nombre, punto, x, y, producto, cantidad, secreta, guion, figura }) => ({ id, nombre, punto, x, y, producto, cantidad, secreta, guion, figura: figura || 'muñeco' })),
     maletero: () => { const m = mundo.maleteroCerca(); return m && { id: m.id, capacidad: m.capacidad, nombre: m.nombre }; },
     marcas: (x, y, zoom) => (juego.cine?.activa ? [] : mundo.marcas(x, y, zoom)),
     get sospecha() { return mundo.sospecha; },

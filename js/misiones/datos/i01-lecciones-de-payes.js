@@ -13,7 +13,7 @@ export default {
     en: ['porron', 9, 0], radio: 10, rumbo: 180, texto: 'El Porró te espera en su masía: Yuri te sube desde el banco de la plaza',
     transporte: { quien: 'yuri', en: ['banco', 5, 4], rumbo: 200, boton: 'Subir', texto: 'En el tractor de Yuri, hacia la masía del Porró' },
   },
-  actores: { porron: {}, vecino: { como: 'vecino', nombre: 'El vecino', color: '#6b7f4a' } },
+  actores: { porron: {}, vecino: { como: 'vecino', figura: 'vecino-mayor', nombre: 'El vecino', color: '#6b7f4a' } },
   pasos: [
     // 1. (Control) La boina y el primer bancal.
     { tipo: 'control', id: 'c1', en: ['porron', 8, 0], rumbo: 180 },

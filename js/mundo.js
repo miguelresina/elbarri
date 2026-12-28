@@ -7,7 +7,7 @@ import { banda, materialConFundido, SIN_CERCA, SIN_LEJOS } from './carga/fundido
 import { Zonas } from './carga/zonas.js';
 import { calidad, FRANJA } from './carga/perfiles.js';
 import { progreso, pausa, correr } from './carga/progreso.js';
-import { crearMateriales } from './texturas.js';
+import { crearMateriales, cargarEncargo } from './texturas.js';
 import { crearTerreno, crearCalles } from './suelo.js';
 import { construirEdificio, construirEdificioMedio, construirEdificioLejos, alturaTecho } from './edificios.js';
 import { construirHitos } from './hitos.js';
@@ -283,6 +283,7 @@ export function construirMundo(escena, mapa, renderer) {
   let calentamiento = null;
   const calentar = () => calentamiento || (calentamiento = (async () => {
     await pausa();
+    await cargarEncargo();   // hojas de texturas de encargo, solo con ?texturas=<carpeta> (js/texturas.js)
     await correr(mats.pintar(P().atlas), v => progreso.poner('atlas', v));
     progreso.poner('atlas', 1);
     await pausa();
@@ -296,6 +297,7 @@ export function construirMundo(escena, mapa, renderer) {
   return {
     material: figuras,
     zonas,
+    vegetacion,
     materiales: M, // para las pruebas: qué material lleva cada nivel
 
     /**

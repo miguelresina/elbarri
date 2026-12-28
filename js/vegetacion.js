@@ -6,6 +6,31 @@ import { materialConFundido, banda } from './carga/fundido.js';
 import { azar, caja, dentro, anilloCCW, Rejilla } from './geo.js';
 import { orientacion } from './suelo.js';
 
+// Plátanos de cerca con ramas y copa en dos anillos (diff de vegetación de Codex, 28-12-2026; mismos triángulos:
+// 42 por árbol). Del mismo diff NO se han tomado las cepas en dos conos ni los troncos y copas lejanas de tres lados.
+// Anillos desfasados y ramas inclinadas para los ejemplares cercanos.
+function copaPlaza(m,x,y,z,rx,rz,hex,hex2,ry=rx,giro=0) {
+  const ring=(h,k,a)=>Array.from({length:5},(_,i)=>{
+    const t=giro+a+i*Math.PI*2/5, r=k*(1+.11*Math.sin(i*4+giro));
+    return [x+rx*r*Math.cos(t),z+rz*(h+.12*Math.sin(3*i+a)), -y-ry*r*Math.sin(t)];
+  });
+  const lo=ring(-.32,.88,0), hi=ring(.42,.83,.33);
+  for(let i=0;i<5;i++){
+    const j=(i+1)%5;
+    m.tri(lo[j],lo[i],[x,z-rz*.79,-y],hex);
+    m.quad(lo[i],lo[j],hi[j],hi[i],i%3?hex:hex2);
+    m.tri(hi[i],hi[j],[x+.13*rx,z+rz,-y],hex2);
+  }
+}
+function ramaPlaza(m,r,h,hex='#796048'){
+  function rama(x,z,y,X,Z,Y,a,b){
+    const pts=Array.from({length:3},(_,i)=>[Math.cos(i*2*Math.PI/3),-Math.sin(i*2*Math.PI/3)]);
+    const A=pts.map(([u,v])=>[x+a*u,z,y+a*v]), B=pts.map(([u,v])=>[X+b*u,Z,Y+b*v]);
+    for(let i=0;i<3;i++)if(!b)m.tri(A[i],A[(i+1)%3],B[i],hex);else m.quad(A[i],A[(i+1)%3],B[(i+1)%3],B[i],hex);
+  }
+  rama(0,-.3,0,.1,h+.25,.03,.69*r,.32*r);
+  if(h>1.2)for(const d of [-1,1])rama(.06,h*.59,0,d*.27*h,h+1.15,-d*.11*h,r*.42,0);
+}
 /** Copa irregular de cinco lados (10 triángulos); giro rompe la simetría. */
 function copa(m, x, y, z, rx, rz, hex, hex2, ry = rx, giro = 0) {
   const p = Array.from({ length: 5 }, (_, i) => {
@@ -25,7 +50,7 @@ const MODELOS = {
   olivo(m) { tronco(m, 0.4, 1.3, '#6e5a45'); copa(m, -0.4, 0.2, 2.1, 1.35, 0.95, '#76835e', '#8a9670'); copa(m, 0.6, -0.3, 2.4, 1.15, 0.85, '#808c66', '#949f78', 1.15, 2); },
   almendro(m) { tronco(m, 0.25, 1.6); copa(m, 0, 0, 2.6, 1.6, 1.15, '#73904a', '#8ca65a'); },
   cipres(m) { tronco(m, 0.25, 1); copa(m, 0, 0, 3.4, 0.75, 3.4, '#2b4729', '#375731'); },
-  platano(m) { tronco(m, 0.35, 3.6, '#b5ab92'); copa(m, -0.5, 0, 4.5, 1.9, 1.3, '#66863a', '#7c9a44'); copa(m, 0.7, 0.5, 5.1, 1.7, 1.3, '#728f3e', '#88a34a', 1.7, 0.7); copa(m, 0.1, -0.8, 5.4, 1.3, 1.0, '#7a9842', '#93ac4e', 1.3, 2); },
+  platano(m) { ramaPlaza(m,.35,3.6,'#8b7861'); copaPlaza(m,-.34,0,4.52,2.25,1.56,'#506f3c','#7c9a44'); copa(m,.74,.36,5.08,1.85,1.54,'#728f3e','#96ae57',1.8,.72); },
   cepa(m) { // mata baja y alargada, que forma hilera continua
     m.caja(0, 0, 0.1, 0.1, -0.1, 0.35, '#5a4030');
     const b = [[-0.88, -0.28, 0.24], [0.88, -0.28, 0.28], [0.88, 0.28, 0.24], [-0.88, 0.28, 0.28]].map(([x, y, z]) => [x, z, -y]);
@@ -56,7 +81,7 @@ const LEJOS = {
   olivo(m) { copaLejos(m, 0.05, 0, 2.2, 1.65, 1.0, '#76835e', '#8f9b74'); },
   almendro(m) { copaLejos(m, 0, 0, 2.6, 1.6, 1.15, '#73904a', '#8ca65a'); },
   cipres(m) { copaLejos(m, 0, 0, 3.4, 0.75, 3.4, '#2b4729', '#375731'); },
-  platano(m) { troncoLejos(m, 0.35, 3.8, '#b5ab92'); copaLejos(m, 0.1, 0, 4.9, 2.2, 1.5, '#66863a', '#84a148'); },
+  platano(m) { troncoLejos(m, 0.35, 3.8, '#8b7861'); copaLejos(m, 0.1, 0, 4.9, 2.2, 1.5, '#506f3c', '#84a148'); },
 };
 const TIPOS = ['pino', 'olivo', 'almendro', 'cipres', 'platano'];
 const modelo = f => { const m = new Malla(); f(m); return { p: Float32Array.from(m.p), n: Float32Array.from(m.n), c: Float32Array.from(m.c) }; };
@@ -113,10 +138,17 @@ export function crearVegetacion(escena, mapa, perfil) {
   cepas.count = 0;
   escena.add(cepas);
   const o = new THREE.Object3D();
-  let ux = 1e9, uy = 1e9, uMax = 0;
+  let ux = 1e9, uy = 1e9, uMax = 0, tCepas = -1e9;
 
+  /**
+   * Cepas alrededor del jugador. Cada cepa tiene un número fijo (por su sitio en la hilera); cerca se plantan todas y,
+   * de ahí al borde, cada vez menos, y las que entran lo hacen creciendo desde el suelo. Así el campo no aparece ni
+   * desaparece a trozos al andar: antes se llenaba por hileras hasta agotar el cupo y un lado entero se quedaba sin
+   * cepas, que cambiaba de sitio a cada relleno. Se rehace cada 3 m. Los radios y el cupo salen del perfil
+   * (radioCepas y cepas están calculados para que el cupo alcance con esta densidad).
+   */
   function llenarCepas(x, y) {
-    const { cepas: max, radioCepas: RADIO } = perfil();
+    const { cepas: max, radioCepas: RADIO } = perfil(), LLENO = RADIO * 0.43;
     ux = x; uy = y; uMax = max;
     let n = 0;
     for (const v of vinas.buscar(x, y, RADIO)) {
@@ -124,11 +156,16 @@ export function crearVegetacion(escena, mapa, perfil) {
       const [a0, b0, a1, b1] = v.local;
       for (let w = Math.ceil(Math.max(b0 + 1.5, w0 - RADIO) / 3) * 3; w < Math.min(b1 - 1, w0 + RADIO) && n < max; w += 3)
         for (let u = Math.ceil(Math.max(a0 + 1, u0 - RADIO) / 1.7) * 1.7; u < Math.min(a1 - 1, u0 + RADIO) && n < max; u += 1.7) {
-          if ((u - u0) ** 2 + (w - w0) ** 2 > RADIO * RADIO) continue;
+          const d = Math.hypot(u - u0, w - w0);
+          if (d > RADIO) continue;
+          // Número fijo de la cepa (0-1) y cuánta densidad toca a esta distancia: entra cuando la densidad lo supera.
+          const azar = (Math.imul(Math.round(u / 1.7) * 73856093 ^ Math.round(w / 3) * 19349663, 2654435761) >>> 8) / 16777216;
+          const crece = Math.min(1, (Math.min(1, (RADIO - d) / (RADIO - LLENO)) - azar) / 0.35);
+          if (crece <= 0.02) continue;
           const px = u * v.c - w * v.s, py = u * v.s + w * v.c;
           if (!dentro(px, py, v.pts) || mapa.enVia(px, py)) continue;
           o.position.set(px, mapa.alturaEn(px, py), -py); o.rotation.set(0, Math.atan2(v.s, v.c) + (((u * 7 + w) % 1) - 0.5) * 0.12, 0);
-          o.scale.setScalar(0.85 + ((u * 13 + w * 7) % 10 + 10) % 10 / 30); o.updateMatrix();
+          o.scale.setScalar((0.85 + ((u * 13 + w * 7) % 10 + 10) % 10 / 30) * crece); o.updateMatrix();
           cepas.setMatrixAt(n++, o.matrix);
         }
     }
@@ -162,8 +199,12 @@ export function crearVegetacion(escena, mapa, perfil) {
       }
       return m;
     },
+    /** Para pruebas: cuántas cepas hay plantadas y sus posiciones y tamaños. */
+    cepas: () => { const m = new THREE.Matrix4(), e = m.elements, r = []; for (let i = 0; i < cepas.count; i++) { cepas.getMatrixAt(i, m); r.push([e[12], -e[14], Math.hypot(e[0], e[1], e[2])]); } return r; },
     actualizar(x, y) {
-      if (Math.hypot(x - ux, y - uy) > 12 || uMax !== perfil().cepas) llenarCepas(x, y);
+      // Cada 1,2 m andados; en coche, como mucho cada 0,15 s (o cada 5 m) para que no pese en móviles.
+      const d = Math.hypot(x - ux, y - uy), ahora = performance.now();
+      if (uMax !== perfil().cepas || d > 5 || (d > 1.2 && ahora - tCepas > 150)) { tCepas = ahora; llenarCepas(x, y); }
     },
   };
 }

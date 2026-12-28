@@ -99,8 +99,9 @@ export function crearMundo(juego) {
     if (como === 'perro') return Promise.resolve(crearPerro());
     const generico = () => crearMuneco(juego.mundo.material, def);
     // Kcho aún no tiene láminas: muñeco, sin pedir un recortable que no existe.
-    if (['chaval', 'vecino', 'vecina', 'cliente', 'kcho'].includes(como) || !juego.planos) return Promise.resolve(generico());
-    return juego.planos.crear(como).then(f => { if (def.icono) f.grupo.add(puntoCliente()); return f; }).catch(() => generico());
+    // `figura` pide un recortable concreto para un anónimo (los seis vecinos: vecina-mayor, vecino-mayor, vecina, obrero, chica, chico).
+    if ((!def.figura && ['chaval', 'vecino', 'vecina', 'cliente', 'kcho'].includes(como)) || !juego.planos) return Promise.resolve(generico());
+    return juego.planos.crear(def.figura || como).then(f => { if (def.icono) f.grupo.add(puntoCliente()); return f; }).catch(() => generico());
   }
   function colocarActor(a) {
     a.grupo.position.set(a.x, alto(a.x, a.y) + 0.05, -a.y);

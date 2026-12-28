@@ -1,7 +1,8 @@
 // Dibuja las fachadas descritas en data/fachadas.json sobre el mismo atlas.
 // Los vanos son paños superpuestos al muro, teñidos con los colores de cada edificio.
 import { tono, gris } from './geom.js';
-import { CAPA } from './texturas.js';
+import { CAPA, FACHADAS } from './texturas.js';
+import { calidad } from './carga/perfiles.js';
 
 const MATERIAL = {
   liso: 'f_liso', viejo: 'f_viejo', piedra: 'f_piedra', mamposteria: 'f_mamp', ladrillo: 'f_ladrillo',
@@ -60,6 +61,10 @@ function balcon(det, P, s0, s1, z, spec, vuelo = 0.55) {
   det.pared(P(s0, vuelo - 0.02), P(s1, vuelo - 0.02), z, z + 0.95, capa, reps, col);
   det.pared(P(s0, 0), P(s0, vuelo), z, z + 0.95, capa, 0.5, col);
   det.pared(P(s1, vuelo), P(s1, 0), z, z + 0.95, capa, 0.5, col);
+  // Jardinera de geranios en algunos balcones (2 triángulos; solo si el perfil lleva adornos).
+  const centro = (s0 + s1) * 0.5;
+  if (FACHADAS && calidad.perfil.adornos && s1 - s0 > 1.05 && Math.sin(P(centro, 0)[0] * 19 + z * 2) > 0.03)
+    det.pared(P(centro - 0.46, vuelo + 0.035), P(centro + 0.46, vuelo + 0.035), z + 0.51, z + 1.24, CAPA.geranios);
   if (curvo) det.pared(P(s0, vuelo + 0.02), P(s1, vuelo + 0.02), z + 0.02, z + 0.35, CAPA.liso, 1, losaCol);
 }
 
@@ -80,7 +85,11 @@ function hueco(m, det, P, s, ancho, z0, z1, spec, puertaBalcon, azar, arco = fal
   if (puertaBalcon) pano(m, P, s0, s1, z0, z1, CAPA.v_hojas, carp, 0.06);
   if (spec.persianas === 'mallorquina') {
     if (azar < 0.45) pano(m, P, s0, s1, z0, z1, CAPA.v_mallorquina, carp, 0.08);
-    else {
+    else if (FACHADAS) {
+      // Contraventanas entreabiertas, en ángulo con la fachada (antes, planas contra el muro). Mismas caras.
+      m.pared(P(s0 - ancho * 0.33, 0.28), P(s0, 0.09), z0, z1, CAPA.v_persiana, 1, carp);
+      m.pared(P(s1, 0.09), P(s1 + ancho * 0.33, 0.28), z0, z1, CAPA.v_persiana, 1, carp);
+    } else {
       pano(m, P, s0 - ancho * 0.36, s0, z0, z1, CAPA.v_persiana, carp, 0.09);
       pano(m, P, s1, s1 + ancho * 0.36, z0, z1, CAPA.v_persiana, carp, 0.09);
     }
@@ -143,6 +152,14 @@ function bajo(m, det, P, s, w, z, alto, tipo, spec, azar) {
     const [a, b, z0, z1] = caja(2.9, 2.6);
     pano(m, P, a - 0.1, b + 0.1, z0, z1 + 0.1, CAPA.liso, carp, 0.025);
     pano(m, P, a, b, z0, z1, CAPA.v_escaparate, gris(1), 0.05);
+    // Toldo de lona rayada sobre el escaparate si la ficha no trae ya toldo ni rótulo (6 triángulos; solo con adornos).
+    if (FACHADAS && calidad.perfil.adornos && !spec.toldo && !spec.rotulo && z1 - z0 > 2.42) {
+      const A = P(a, 0.075), B = P(b, 0.075), C = P(b, 0.91), D = P(a, 0.91), h = z1 + 0.13, t = z1 - 0.24;
+      const uv = [[0, 0], [0, 1], [1, 1], [1, 0]];
+      det.quad([...A, h], [...D, t], [...C, t], [...B, h], CAPA.lona, ...uv);
+      det.quad([...B, h], [...C, t], [...D, t], [...A, h], CAPA.lona, ...uv);
+      det.pared(D, C, t - 0.19, t, CAPA.volante);
+    }
   } else { // ventana con reja
     const [a, b] = caja(1.2, 2);
     const z0 = z + 0.95, z1 = z + Math.min(2.45, alto - 0.3);

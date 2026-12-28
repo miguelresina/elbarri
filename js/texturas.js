@@ -7,6 +7,13 @@ export const T = 256; // px por capa
 export const COLORES_CASCO = ['#dccba8', '#d9a85b', '#c27a58', '#e6e0d2', '#d9b0a2', '#cfae7e'];
 const CARPINTERIA = ['#6b4a30', '#4d6b4a', '#7a5238', '#54704f', '#5e3d2c', '#3f5f52'];
 
+/** ?graficos=0 deja el dibujado de antes de la mejora gráfica (también la pintura de cristales y forja de aquí). */
+export const MEJORAS = typeof location === 'undefined' || new URLSearchParams(location.search).get('graficos') !== '0';
+/**
+ * Segunda tanda de fachadas (cristales con interior, forja con volutas, contraventanas entreabiertas, jardineras y
+ * toldos): escrita pero sin revisar en captura; apagada por defecto hasta después de publicar. ?fachadas=1 la enseña.
+ */
+export const FACHADAS = MEJORAS && typeof location !== 'undefined' && new URLSearchParams(location.search).get('fachadas') === '1';
 export const CAPA = {};
 const pintores = [];
 function capa(nombre, pintar) { CAPA[nombre] = pintores.length; pintores.push(pintar); }
@@ -101,8 +108,25 @@ function ojiva(g, x, y, w, h, color) {
 }
 function cristal(g, x, y, w, h) {
   const gr = g.createLinearGradient(x, y, x + w, y + h);
-  gr.addColorStop(0, '#46586a'); gr.addColorStop(0.45, '#25303a'); gr.addColorStop(0.55, '#5d7384'); gr.addColorStop(1, '#1d252d');
+  if (!FACHADAS) {
+    gr.addColorStop(0, '#46586a'); gr.addColorStop(0.45, '#25303a'); gr.addColorStop(0.55, '#5d7384'); gr.addColorStop(1, '#1d252d');
+    R(g, x, y, w, h, gr);
+    return;
+  }
+  // Cristal con interior: fondo más hondo, cortinas recogidas a los lados, sombra del dintel y un travesaño
+  // (propuesta de Codex, 28-12; solo pintura, no añade caras).
+  gr.addColorStop(0, '#597987'); gr.addColorStop(0.58, '#314450'); gr.addColorStop(1, '#192433');
   R(g, x, y, w, h, gr);
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  for (const d of [0, 1]) {
+    g.fillStyle = 'rgba(244,221,177,.35)';
+    g.beginPath(); g.moveTo(x + d * w, y); g.lineTo(x + (d ? 0.68 : 0.32) * w, y);
+    g.quadraticCurveTo(x + (d ? 0.94 : 0.06) * w, y + h * 0.54, x + (d ? 0.79 : 0.21) * w, y + h);
+    g.lineTo(x + w * d, y + h); g.fill();
+  }
+  R(g, x, y, w, 0.083 * h, 'rgba(15,22,32,.48)');
+  R(g, x, y + h * 0.68, w, h * 0.025, 'rgba(219,201,155,.45)');
+  g.restore();
 }
 /** Persiana enrollable de lamas, bajada hasta la fracción f. */
 function persiana(g, x, y, w, h, color, f) {
@@ -447,9 +471,21 @@ capa('voltes', (g, rnd) => { // soportales: arco de piedra y fondo en sombra
 }));
 capa('forja', g => { // barandilla (fondo transparente)
   g.clearRect(0, 0, T, T);
-  const c = '#3a3531';
-  R(g, 0, 0, T, 20, c); R(g, 0, 232, T, 24, c); R(g, 0, 60, T, 9, c);
-  for (let x = 4; x < T; x += 32) R(g, x, 0, 7, T, c);
+  if (!FACHADAS) {
+    const c = '#3a3531';
+    R(g, 0, 0, T, 20, c); R(g, 0, 232, T, 24, c); R(g, 0, 60, T, 9, c);
+    for (let x = 4; x < T; x += 32) R(g, x, 0, 7, T, c);
+    return;
+  }
+  // Barandilla de forja con pasamanos, barrotes y volutas (propuesta de Codex, 28-12).
+  const c = '#352f2d';
+  R(g, 0, 2, T, 11, c); R(g, 0, 14, T, 3, '#93755a'); R(g, 0, 234, T, 14, c);
+  g.strokeStyle = c; g.lineWidth = 5;
+  for (let x = 0; x < T; x += 64) {
+    R(g, x, 8, 6, 231, c);
+    for (const z of [65, 175]) { g.beginPath(); g.ellipse(x + 34, z, 26, 47, 0, 0, Math.PI * 2); g.stroke(); R(g, x + 30, z - 49, 7, 98, c); }
+    R(g, x + 4, 115, 60, 8, c);
+  }
 });
 capa('liso', g => R(g, 0, 0, T, T, '#ffffff'));
 
@@ -610,6 +646,35 @@ capa('m_huecos', g => {
   persiana(g, 82, 42, 92, 190, '#7a5a3e', 0.42);
 });
 
+// Adornos de fachada (solo donde el perfil los pide, ver `adornos` en carga/perfiles.js): lona rayada y faldón de
+// toldo, y jardinera de geranios (fondo transparente). Propuesta de Codex, 28-12.
+capa('lona', g => {
+  for (let x = 0; x < T; x += 32) { R(g, x, 0, 16, T, '#fff2d6'); R(g, x + 16, 0, 16, T, '#41736a'); }
+  R(g, 0, 0, T, 12, 'rgba(57,42,30,.19)');
+});
+capa('volante', g => {
+  g.clearRect(0, 0, T, T);
+  for (let i = 0; i < 16; i++) {
+    const c = i % 2 ? '#305850' : '#e2cbab';
+    R(g, i * 16, 0, 16, 142, c); g.fillStyle = c;
+    g.beginPath(); g.ellipse(8 + i * 16, 140, 8, 100, 0, 0, Math.PI * 2); g.fill();
+  }
+});
+capa('geranios', (g, rnd) => {
+  g.clearRect(0, 0, T, T);
+  R(g, 18, 147, 220, 89, '#a24e35'); R(g, 12, 135, 232, 26, '#d47d50');
+  for (let i = 0; i < 112; i++) {
+    const x = 18 + rnd() * 220, y = 46 + rnd() * 94 + Math.sin(x * 0.06) * 20;
+    g.fillStyle = ['#365530', '#648039', '#8c9b42', '#405d33'][i % 4];
+    g.beginPath(); g.ellipse(x, y, 10, 22, rnd() * 3, 0, Math.PI * 2); g.fill();
+  }
+  for (let i = 0; i < 18; i++) {
+    const x = 20 + rnd() * 216, y = 36 + rnd() * 73;
+    g.fillStyle = i % 3 ? '#d33543' : '#ff7162';
+    g.beginPath(); g.arc(x, y, 10 + rnd() * 7, 0, Math.PI * 2); g.fill();
+  }
+});
+
 /** Rótulos pedidos por las fichas. Se dibujan estrechados para un paño de unos 4:1. */
 function registrarRotulos(rotulos) {
   for (const r of rotulos) {
@@ -628,6 +693,66 @@ function registrarRotulos(rotulos) {
 // ---------- textura y material ----------
 const LINEAL = Float32Array.from({ length: 256 }, (_, v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
 
+// ---------- Texturas de encargo (hojas dibujadas fuera del juego) ----------
+// Cada hoja es una cuadrícula 2×2 de cuatro texturas repetibles; sustituyen a la capa pintada por código del mismo
+// nombre. Se cargan de texturas-encargo/<carpeta>/ (por defecto arte/; ?texturas=<carpeta> elige otra y
+// ?texturas=codigo ninguna). Una imagen que no llega deja su capa pintada por código. Orden de las celdas: arriba izquierda,
+// arriba derecha, abajo izquierda, abajo derecha. ?costuras=0 no retoca los bordes.
+export const HOJAS_ENCARGO = {
+  'tex-01-paredes-a.png': ['f_liso', 'f_viejo', 'f_piedra', 'f_mamp'],
+  'tex-02-paredes-b.png': ['f_ladrillo', 'f_rayado', 'f_esgrafiado', 'f_azulejo'],
+  'tex-03-tejados.png': ['teja', 'teja2', 'teja_verde', 'azotea'],
+  'tex-04-suelos.png': ['asfalto', 'adoquin', 'losa', 'tierra'],
+  'tex-05-piedra-y-chapa.png': ['silleria', 'mamposteria', 'chapa', 'n_muro'],
+};
+/** Carpetas que traen una imagen suelta por capa (`<capa>.webp`, ya recortada) en vez de hojas 2×2. */
+export const SUELTAS_ENCARGO = { arte: 'webp' };
+/** Capa del atlas → { img, celda } de la hoja que la sustituye (celda -1: imagen suelta, entera). */
+const encargo = new Map();
+export const estadoEncargo = { carpeta: null, capas: [], faltan: [] };
+/** Carga las hojas pedidas con ?texturas=. Llamar antes de pintar el atlas. Una hoja que no está se salta. */
+export async function cargarEncargo(consulta = typeof location === 'undefined' ? '' : location.search) {
+  // Por defecto, las 20 texturas dibujadas del autor (carpeta arte/; decisión del 28-12-2026). ?texturas=codigo
+  // vuelve a las pintadas por código, igual que ?graficos=0; ?texturas=<otra carpeta> carga otra tanda.
+  const q = new URLSearchParams(consulta), pedida = q.get('texturas');
+  const carpeta = pedida ?? (q.get('graficos') === '0' ? 'codigo' : 'arte');
+  if (carpeta === 'codigo' || !/^[\w-]+$/.test(carpeta) || estadoEncargo.carpeta === carpeta) return estadoEncargo;
+  estadoEncargo.carpeta = carpeta; estadoEncargo.costuras = new URLSearchParams(consulta).get('costuras') !== '0';
+  // ?sin=teja,asfalto deja esas capas pintadas por código (para descartar una textura que quede peor).
+  const sin = new Set((new URLSearchParams(consulta).get('sin') || '').split(',').filter(Boolean));
+  const pon = (nombre, img, celda) => { if (nombre in CAPA && !sin.has(nombre)) { encargo.set(CAPA[nombre], { img, celda }); estadoEncargo.capas.push(nombre); } };
+  const pedir = (archivo, alLlegar) => new Promise(listo => {
+    const img = new Image();
+    img.onload = () => { alLlegar(img); listo(); };
+    img.onerror = () => { estadoEncargo.faltan.push(archivo); listo(); };
+    img.src = `texturas-encargo/${carpeta}/${archivo}`;
+  });
+  const ext = SUELTAS_ENCARGO[carpeta];
+  if (ext) await Promise.all(Object.values(HOJAS_ENCARGO).flat().filter(n => !sin.has(n)).map(n => pedir(`${n}.${ext}`, img => pon(n, img, -1))));
+  else await Promise.all(Object.entries(HOJAS_ENCARGO).map(([archivo, capas]) => pedir(archivo, img => capas.forEach((n, celda) => pon(n, img, celda)))));
+  return estadoEncargo;
+}
+/** Dibuja la celda de una hoja a tamaño de capa y, si hace falta, funde sus bordes para que repita sin costura. */
+function pintarEncargo(g, lado, { img, celda }, costuras) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.imageSmoothingQuality = 'high';
+  if (celda < 0) g.drawImage(img, 0, 0, lado, lado);
+  else { const w = img.naturalWidth / 2, h = img.naturalHeight / 2; g.drawImage(img, (celda % 2) * w, (celda >> 1) * h, w, h, 0, 0, lado, lado); }
+  if (!costuras) return;
+  // Costura: cada borde se mezcla con el de enfrente (hasta la media en el píxel del borde), en una franja estrecha.
+  const d = g.getImageData(0, 0, lado, lado), p = d.data, f = Math.max(2, lado >> 4);
+  const mezcla = (i, j, a) => { for (let c = 0; c < 3; c++) { const u = p[i + c], v = p[j + c]; p[i + c] = u + (v - u) * a; p[j + c] = v + (u - v) * a; } };
+  for (let k = 0; k < f; k++) {
+    const a = 0.5 * (1 - k / f);
+    for (let t = 0; t < lado; t++) { mezcla((t * lado + k) * 4, (t * lado + lado - 1 - k) * 4, a); }
+  }
+  for (let k = 0; k < f; k++) {
+    const a = 0.5 * (1 - k / f);
+    for (let t = 0; t < lado; t++) { mezcla((k * lado + t) * 4, ((lado - 1 - k) * lado + t) * 4, a); }
+  }
+  g.putImageData(d, 0, 0);
+}
+
 /**
  * Pinta el atlas capa a capa (cede el control tras cada una). lado: píxeles por capa (256 o 128).
  * Devuelve { datos, medios }: los píxeles y el color medio lineal de cada capa.
@@ -644,7 +769,8 @@ function* pintarAtlas(lado) {
     g.clearRect(0, 0, lado, lado);
     g.save();
     g.setTransform(k, 0, 0, k, 0, 0);
-    pintores[i](g, azar(1000 + i * 77));
+    if (encargo.has(i)) pintarEncargo(g, lado, encargo.get(i), estadoEncargo.costuras);
+    else pintores[i](g, azar(1000 + i * 77));
     g.restore();
     const px = g.getImageData(0, 0, lado, lado).data;
     datos.set(px, i * lado * lado * 4);
@@ -656,6 +782,55 @@ function* pintarAtlas(lado) {
   c.width = c.height = 1;
   return { datos, medios };
 }
+
+/**
+ * Grano de detalle en coordenadas del mundo, para lo que no se mueve (fachadas, suelos, mobiliario): una textura de
+ * ruido pequeña que se repite, multiplicada sobre el color a dos escalas (poro de cerca, manchas de lejos). Rompe los
+ * planos lisos sin gastar memoria de textura. granoMundo.value = 0 lo apaga (perfil bajo, ?graficos=0).
+ */
+export const granoMundo = { value: 0 };
+let texGrano = null;
+function texturaGrano() {
+  if (texGrano) return texGrano;
+  const N = 128, rnd = azar(4711), d = new Uint8Array(N * N * 4);
+  // Ruido de valores que casa en los bordes: rejilla aleatoria interpolada, sumada a varias escalas.
+  const capa = celdas => { const g = Float32Array.from({ length: celdas * celdas }, () => rnd()), o = new Float32Array(N * N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const fx = x / N * celdas, fy = y / N * celdas, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+      const v = (i, j) => g[(i % celdas) + (j % celdas) * celdas];
+      o[x + y * N] = (v(x0, y0) * (1 - sx) + v(x0 + 1, y0) * sx) * (1 - sy) + (v(x0, y0 + 1) * (1 - sx) + v(x0 + 1, y0 + 1) * sx) * sy;
+    } return o; };
+  const fino = [capa(64), capa(32), capa(16)], manchas = [capa(4), capa(8), capa(16)];
+  for (let i = 0; i < N * N; i++) {
+    d[i * 4] = 255 * Math.min(1, Math.max(0, 0.5 + (fino[0][i] - 0.5) * 0.6 + (fino[1][i] - 0.5) * 0.45 + (fino[2][i] - 0.5) * 0.3));
+    d[i * 4 + 1] = 255 * Math.min(1, Math.max(0, 0.5 + (manchas[0][i] - 0.5) * 0.8 + (manchas[1][i] - 0.5) * 0.4 + (manchas[2][i] - 0.5) * 0.2));
+    d[i * 4 + 3] = 255;
+  }
+  texGrano = new THREE.DataTexture(d, N, N, THREE.RGBAFormat);
+  texGrano.wrapS = texGrano.wrapT = THREE.RepeatWrapping;
+  texGrano.magFilter = THREE.LinearFilter; texGrano.minFilter = THREE.LinearMipmapLinearFilter; texGrano.generateMipmaps = true;
+  texGrano.needsUpdate = true;
+  return texGrano;
+}
+const GRANO_VERT = `
+{
+  vec4 pm = vec4(transformed, 1.0);
+  #ifdef USE_BATCHING
+    pm = batchingMatrix * pm;
+  #endif
+  #ifdef USE_INSTANCING
+    pm = instanceMatrix * pm;
+  #endif
+  vMundo = (modelMatrix * pm).xyz;
+}`;
+const GRANO_FRAG = `
+if (uGranoMundo > 0.0) {
+  // Cara horizontal: se proyecta desde arriba; vertical: a lo largo del muro y en altura.
+  vec3 nm = normalize(cross(dFdx(vMundo), dFdy(vMundo)));
+  vec2 pg = abs(nm.y) > 0.6 ? vMundo.xz : vec2(vMundo.x + vMundo.z, vMundo.y);
+  float poro = texture(uGranoTex, pg * 0.37).r - 0.5, mancha = texture(uGranoTex, pg * 0.043).g - 0.5;
+  diffuseColor.rgb *= 1.0 + uGranoMundo * (poro * 0.26 + mancha * 0.22);
+}`;
 
 function texturaAtlas(datos, lado, anisotropia) {
   const t = new THREE.DataArrayTexture(datos, lado, lado, datos.length / (lado * lado * 4));
@@ -685,13 +860,15 @@ export function crearMateriales(renderer, rotulos = [], lado = T) {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, ...opciones });
     m.onBeforeCompile = s => {
       s.uniforms.uAtlas = uAtlas;
+      s.uniforms.uGranoMundo = granoMundo; s.uniforms.uGranoTex = { value: texturaGrano() };
       s.vertexShader = s.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute float capa;\nvarying vec3 vAtlas;')
+        .replace('#include <common>', '#include <common>\nattribute float capa;\nvarying vec3 vAtlas;\nvarying vec3 vMundo;')
+        .replace('#include <project_vertex>', '#include <project_vertex>' + GRANO_VERT)
         .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= ' + ESCALA_COLOR.toFixed(7) + ';')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAtlas = vec3(uv, capa);');
       s.fragmentShader = s.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform highp sampler2DArray uAtlas;\nvarying vec3 vAtlas;')
-        .replace('#include <map_fragment>', 'vec4 tx = texture(uAtlas, vec3(vAtlas.xy, floor(vAtlas.z + 0.5)));\nif (tx.a < 0.35) discard;\ndiffuseColor.rgb *= tx.rgb;');
+        .replace('#include <common>', '#include <common>\nuniform highp sampler2DArray uAtlas;\nvarying vec3 vAtlas;\nuniform float uGranoMundo;\nuniform sampler2D uGranoTex;\nvarying vec3 vMundo;')
+        .replace('#include <map_fragment>', 'vec4 tx = texture(uAtlas, vec3(vAtlas.xy, floor(vAtlas.z + 0.5)));\nif (tx.a < 0.35) discard;\ndiffuseColor.rgb *= tx.rgb;' + GRANO_FRAG);
       inyectarFundido(s, fundido, nieblaMax);
     };
     m.customProgramCacheKey = () => 'atlas';

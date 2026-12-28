@@ -62,17 +62,20 @@ export const CONTROLES = {
 };
 
 /** Clientela de la calle. Sin nombre de pila: el canon fija los nombres y aquí no se inventan. */
+/** Recortables de vecinos (sprites/<nombre>/) con los que salen los clientes; los que no tienen `figura` propia rotan por esta lista. */
+export const FIGURAS_CLIENTE = ['chico', 'vecina', 'obrero', 'chica', 'vecino-mayor', 'vecina-mayor'];
+
 export const CLIENTES = {
-  chandal: { nombre: 'El del chándal gris', gusto: 'hierba' },
-  moto: { nombre: 'La de la moto roja', gusto: 'costo' },
-  camarero: { nombre: 'El camarero', gusto: 'hierba' },
-  perro: { nombre: 'El del perro', gusto: 'hierba' },
-  estudiante: { nombre: 'La estudiante', gusto: 'pastillas' },
-  andamio: { nombre: 'El del andamio', gusto: 'costo' },
-  quiosco: { nombre: 'La del quiosco', gusto: 'hierba' },
-  primo: { nombre: 'El primo de uno', gusto: 'blanca' },
-  furgoneta: { nombre: 'El de la furgoneta', gusto: 'costo' },
-  gafas: { nombre: 'La de las gafas de sol', gusto: 'pastillas' },
+  chandal: { nombre: 'El del chándal gris', gusto: 'hierba', figura: 'chico' },
+  moto: { nombre: 'La de la moto roja', gusto: 'costo', figura: 'chica' },
+  camarero: { nombre: 'El camarero', gusto: 'hierba', figura: 'chico' },
+  perro: { nombre: 'El del perro', gusto: 'hierba', figura: 'vecino-mayor' },
+  estudiante: { nombre: 'La estudiante', gusto: 'pastillas', figura: 'chica' },
+  andamio: { nombre: 'El del andamio', gusto: 'costo', figura: 'obrero' },
+  quiosco: { nombre: 'La del quiosco', gusto: 'hierba', figura: 'vecina-mayor' },
+  primo: { nombre: 'El primo de uno', gusto: 'blanca', figura: 'chico' },
+  furgoneta: { nombre: 'El de la furgoneta', gusto: 'costo', figura: 'obrero' },
+  gafas: { nombre: 'La de las gafas de sol', gusto: 'pastillas', figura: 'vecina' },
 };
 
 /** Calabozo: dependencias del Ajuntament (misiones/CANON.md, detalle 27). */

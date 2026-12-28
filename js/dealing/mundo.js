@@ -3,10 +3,11 @@
 import * as THREE from '../../vendor/three.module.js';
 import { modeloTorso, modeloPierna, modeloVehiculo } from '../modelos.js';
 import { avanzar, posicion } from '../vida.js';
+import { crearAgente, crearCochePatrulla } from '../policia/figura.js';
 import { distritoEn } from '../distritos.js';
 import { partida } from '../guardado/estado.js';
 import * as L from './logica.js';
-import { PRODUCTOS, PROVEEDORES, ZULOS, PUNTOS, NEGOCIOS, CONTROLES, CLIENTES, MALETEROS, SOSPECHA, BULTO_SE_NOTA } from './datos.js';
+import { PRODUCTOS, PROVEEDORES, ZULOS, PUNTOS, NEGOCIOS, CONTROLES, CLIENTES, FIGURAS_CLIENTE, MALETEROS, SOSPECHA, BULTO_SE_NOTA } from './datos.js';
 
 const COLOR = { proveedor: '#e8a11c', zulo: '#5fd08a', negocio: '#f4f1e6', punto: '#ff9fd0', control: '#3b6cff', cliente: '#ffe14a', patrulla: '#3b6cff' };
 const VERBO = { proveedor: 'Comprar', zulo: 'Zulo', negocio: 'Blanquear', cliente: 'Trato', maletero: 'Maletero' };
@@ -86,7 +87,17 @@ export function crearMundo({ juego, api, emitir, avisar }) {
   const relojes = Object.fromEntries(Object.keys(PUNTOS).map(id => [id, 2]));
   let nGuion = 0;
   /** Pone un cliente. Sin datos elige según la demanda del punto; las misiones pueden fijarlo todo. */
-  function pedirCliente({ punto = null, x, y, producto, cantidad, secreta, id, nombre, paciencia, guion = true } = {}) {
+  let nFigura = 0;
+  /** Cambia el muñeco de bloques del cliente por el recortable de un vecino; si no carga, se queda el muñeco. */
+  function vestirCliente(c, quien) {
+    if (!quien || !juego.planos?.crear) return;
+    juego.planos.crear(quien).then(f => {
+      if (!clientes.includes(c)) return;
+      for (const m of c.grupo.children) m.visible = false;
+      c.grupo.add(f.grupo); c.plana = f; c.figura = quien;
+    }).catch(err => console.info('Dealing: cliente sin recortable, sigue el muñeco.', err.message));
+  }
+  function pedirCliente({ punto = null, x, y, producto, cantidad, secreta, id, nombre, paciencia, figura: quien, guion = true } = {}) {
     const est = e(), p = PUNTOS[punto], centro = p ? lugar('punto', punto) : { x: x ?? jugador.x, y: y ?? jugador.y };
     if (!producto) {
       const abiertos = Object.keys(PRODUCTOS).filter(k => L.productoAbierto(est, k));
@@ -116,6 +127,7 @@ export function crearMundo({ juego, api, emitir, avisar }) {
     };
     colocar(c.grupo, cx, cy, c.rumbo);
     clientes.push(c);
+    vestirCliente(c, quien ?? CLIENTES[id]?.figura ?? FIGURAS_CLIENTE[nFigura++ % FIGURAS_CLIENTE.length]);
     emitir('cliente', { estado: 'llega', id, punto, producto, cantidad, x: cx, y: cy });
     return c;
   }
@@ -153,7 +165,8 @@ export function crearMundo({ juego, api, emitir, avisar }) {
   if (vida?.nodosPie?.length) {
     let a = vida.nodosPie[0];
     for (const n of vida.nodosPie) if (Math.hypot(n.x + 60, n.y + 130) < Math.hypot(a.x + 60, a.y + 130)) a = n;
-    Object.assign(patrulla, { activa: true, a, b: a.sal[0].n, s: 0, x: a.x, y: a.y, grupo: figura('#1f2f55', '#16203a', '#1b2238') });
+    Object.assign(patrulla, { activa: true, a, b: a.sal[0].n, s: 0, x: a.x, y: a.y, fig: crearAgente({ escena, material, planos: juego.planos }), fase: 0 });   // el municipal, de uniforme (js/policia/figura.js)
+    patrulla.grupo = patrulla.fig.grupo;
   }
   let sospecha = 0, enfriar = 0, avisado = false;
   /** Bulto que se ve: lo que llevas encima; con un trato abierto, además se te ve la mano. */
@@ -162,6 +175,7 @@ export function crearMundo({ juego, api, emitir, avisar }) {
     if (!avanzar(patrulla, patrulla.v * dt, rnd)) [patrulla.a, patrulla.b, patrulla.s] = [patrulla.b, patrulla.a, 0];
     posicion(patrulla, patrulla.lado);
     colocar(patrulla.grupo, patrulla.x, patrulla.y, patrulla.rumbo);
+    patrulla.fig.andar(patrulla.fase += patrulla.v * dt * 3, patrulla.v, dt);
     enfriar = Math.max(0, enfriar - dt);
     const bulto = L.bultoEncima(e()), d = dist(patrulla, jugador);
     const radio = bulto > BULTO_SE_NOTA ? 22 : 16;
@@ -177,12 +191,7 @@ export function crearMundo({ juego, api, emitir, avisar }) {
   const controles = {};
   const forzados = new Map();
   for (const [id, d] of Object.entries(CONTROLES)) {
-    const g = new THREE.Group();
-    const coche = new THREE.Mesh(geo('control', () => modeloVehiculo('utilitario', '#f4f6f7')), material);
-    g.add(coche);
-    const luz = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.18, 1.1), new THREE.MeshBasicMaterial({ color: '#3b6cff' }));
-    luz.position.set(-0.5, 1.68, 0);
-    g.add(luz);
+    const g = crearCochePatrulla({ material }).grupo;   // coche patrulla con sus distintivos y un agente dentro
     g.position.set(d.x, mapa.alturaEn(d.x, d.y) + 0.05, -d.y);
     g.visible = false;
     escena.add(g);

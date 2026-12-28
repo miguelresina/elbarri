@@ -85,7 +85,7 @@ export default {
 
 - **Puntos:** `[x, y]` del mapa (x = este, y = norte, metros) o `['lugar', u, v]` respecto a un lugar de
   `lugares.js` (`u` hacia delante, `v` a la izquierda de su rumbo). Rumbos en grados, 0 = este, antihorario.
-- **Actores:** la clave es el id. `como` elige el recortable (`sprites/<como>/`; por defecto, el id); `chaval`,
+- **Actores:** la clave es el id. `como` elige el recortable (`sprites/<como>/`; por defecto, el id); `figura` da a un anónimo un recortable concreto (los seis vecinos: `vecina-mayor`, `vecino-mayor`, `vecina`, `obrero`, `chica`, `chico`; los pelaos rasos son `pelao-1` y `pelao-2`); sin `figura`, `chaval`,
   `vecino`, `vecina`, `cliente` y quien no tenga recortable salen como muñeco de piezas con `color`; `perro`
   es el perro. `icono: true` pone el punto discreto de cliente. `nombre` es el que sale en el bocadillo
   (los del reparto fijo están en `NOMBRES`, en `registro.js`).

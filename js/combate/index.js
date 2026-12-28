@@ -3,7 +3,7 @@
 // Documentado en SISTEMAS.md («Combate»). principal.js llama a crearCombate(juego) y a juego.combate.paso(dt).
 import * as THREE from '../../vendor/three.module.js';
 import { partida } from '../guardado/estado.js';
-import { AJUSTES, crearPelea, crearRival, golpear, esquivar, avanzar, regenerar, subirHabilidad, enPie } from './logica.js';
+import { AJUSTES, crearPelea, crearRival, golpear, herir, esquivar, avanzar, regenerar, subirHabilidad, enPie } from './logica.js';
 
 const SEG = 'env(safe-area-inset-';
 // Solo posición y tamaño: el color, la letra y el borde los pone interfaz/interfaz.css (clases ui-ficha y ui-panel).
@@ -182,7 +182,7 @@ export function crearCombate(juego) {
     let mejor = null, md = 2.6;
     for (const r of enPie(pelea)) { const d = Math.hypot(r.x - jugador.x, r.y - jugador.y); if (d < md) { md = d; mejor = r; } }
     if (mejor) { jugador.rumbo = Math.atan2(mejor.y - jugador.y, mejor.x - jugador.x); jugador.colocar(); }
-    const ev = golpear(pelea, yo(), nivelPegar());
+    const ev = golpear(pelea, yo(), nivelPegar(), window.__armas?.cuerpo?.() || null);
     if (ev.length) {
       tPose = 0.22;
       if (jugador.figura?.plana && jugador.figura.vistas.punetazo) jugador.figura.forzada = 'punetazo';
@@ -281,6 +281,8 @@ export function crearCombate(juego) {
       pelea.rivales.push(nuevo); vestir(nuevo);
       return nuevo.id;
     },
+    /** Daño a un rival desde lejos (pedrada, petardo: js/armas.js). Devuelve si le ha dado. */
+    herir(id, dano) { if (!pelea || pelea.fin) return false; const ev = herir(pelea, id, dano, yo()); procesar(ev); return ev.length > 0; },
     /** Corta la pelea sin resultado (cambio de escena, misión abandonada). */
     terminar: () => terminar({ ganada: false, cancelada: true }),
     golpe, esquivar: esquiva,
@@ -323,7 +325,7 @@ export function crearCombate(juego) {
   bEsquivar.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); esquiva(); });
   addEventListener('keydown', e => {
     if (e.repeat || !pelea) return;
-    if (e.code === 'KeyK') golpe();
+    if (e.code === 'KeyK') (window.__mandos?.acciones?.pegar || golpe)();   // con arma a distancia, dispara (js/armas.js)
     else if (e.code === 'KeyL' || (e.code === 'Space' && !juego.conduce)) esquiva();
   });
   // Una cinemática o una carga de partida cortan la pelea.

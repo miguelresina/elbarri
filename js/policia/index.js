@@ -30,7 +30,7 @@ L.registrarAcciones(partida);
 function montar(juego) {
   const e = () => partida.estado;
   const api = { logica: L, manual: false, azar: Math.random };
-  const mundo = crearMundo({ juego, azar: () => api.azar() });
+  const mundo = crearMundo({ juego, azar: () => api.azar(), sprite: new URLSearchParams(location.search).get('agente') || undefined });
 
   // ---------- Interfaz: marcador de campanas y hoja de detención ----------
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: CSS }));
@@ -115,12 +115,16 @@ function montar(juego) {
     return r;
   };
 
-  api.estado = () => ({ nivel: nivel(), calor, visto, persecucion, parada: parada(), agentes: mundo.agentes.length, coche: !!mundo.coche, ...(({ detenciones, multas }) => ({ detenciones, multas }))(L.propio(e())) });
+  api.estado = () => ({ nivel: nivel(), calor, visto, persecucion, parada: parada(), agentes: mundo.agentes.length, coche: !!mundo.coche, ropa: mundo.ropa.join(',') || 'uniforme', ...(({ detenciones, multas }) => ({ detenciones, multas }))(L.propio(e())) });
   api.agentes = () => mundo.agentes.map(a => ({ x: a.x, y: a.y, llegado: a.llegado }));
   /** Lleva a un punto al primer agente que haya, o pone uno si no hay (misiones y pruebas). El número lo manda el nivel. */
-  api.ponerAgente = (x, y) => { const a = mundo.agentes[0] || mundo.ponerAgente(x, y); a.x = x; a.y = y; a.ronda = null; return { x, y }; };
+  api.ponerAgente = (x, y, i = 0) => { const a = mundo.agentes[i] || mundo.agentes[0] || mundo.ponerAgente(x, y); a.x = x; a.y = y; a.ronda = null; a.cerca = Infinity; return { x, y }; };
+  /** El coche patrulla, si ha salido: { x, y }. Con (x, y, rumbo) lo lleva a ese punto (misiones y pruebas). */
+  api.coche = (x, y, rumbo) => { const c = mundo.coche; if (!c) return null; if (x !== undefined) { c.x = x; c.y = y; if (rumbo !== undefined) c.rumbo = rumbo; c.v = 0; } return { x: c.x, y: c.y }; };
   api.marcas = () => (juego.cine?.activa ? [] : mundo.marcas());
   api.cerrarHoja = cerrarHoja;
+  /** Viste a los agentes con el recortable de sprites/<nombre>/ (null vuelve al muñeco de uniforme). */
+  api.vestir = nombre => mundo.vestir(nombre);
   Object.defineProperty(api, 'nivel', { get: nivel });
 
   // ---------- De dónde viene el calor ----------

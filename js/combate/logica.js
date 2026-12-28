@@ -51,8 +51,9 @@ export const enPie = p => p.rivales.filter(r => r.estado !== 'ko');
  * Puñetazo del jugador. j: {x, y, rumbo}. nivel: nivel de la habilidad «pegar».
  * Devuelve eventos: {tipo: 'golpe', de: 'jugador', a, dano, acierto, ko, x, y}.
  */
-export function golpear(p, j, nivel = 0) {
-  const A = AJUSTES.jugador, e = p.j;
+export function golpear(p, j, nivel = 0, arma = null) {
+  // arma: { dano, alcance } de lo que lleve en la mano (js/armas.js); sin ella, los puños.
+  const A = arma ? { ...AJUSTES.jugador, ...arma } : AJUSTES.jugador, e = p.j;
   if (p.fin || e.enfria > 0 || e.esquiva > 0) return [];
   e.enfria = A.enfria; e.pega = 0.22;
   // El más cercano dentro del alcance y delante; pegado al cuerpo (1 m) vale aunque esté de lado.
@@ -72,6 +73,18 @@ export function golpear(p, j, nivel = 0) {
   const ko = r.salud <= 0;
   r.estado = ko ? 'ko' : 'aturdido'; r.t = AJUSTES.rival.aturdido;
   const ev = [{ tipo: 'golpe', de: 'jugador', a: r.id, dano, acierto: true, ko, x: r.x, y: r.y, rumbo: Math.atan2(r.y - j.y, r.x - j.x) }];
+  if (ko) ev.push({ tipo: 'ko', id: r.id, quedan: enPie(p).length });
+  return ev;
+}
+
+/** Daño a un rival desde lejos (pedrada, petardo). j: {x, y}. Devuelve los mismos eventos que un golpe. */
+export function herir(p, id, dano, j) {
+  const r = p.rivales.find(x => x.id === id);
+  if (p.fin || !r || r.estado === 'ko') return [];
+  r.salud = Math.max(0, r.salud - dano);
+  const ko = r.salud <= 0;
+  r.estado = ko ? 'ko' : 'aturdido'; r.t = AJUSTES.rival.aturdido;
+  const ev = [{ tipo: 'golpe', de: 'jugador', a: r.id, dano, acierto: true, ko, x: r.x, y: r.y, rumbo: Math.atan2(r.y - j.y, r.x - j.x), lejos: true }];
   if (ko) ev.push({ tipo: 'ko', id: r.id, quedan: enPie(p).length });
   return ev;
 }

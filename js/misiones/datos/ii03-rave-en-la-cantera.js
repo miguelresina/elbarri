@@ -28,9 +28,9 @@ export default {
     espera: { quien: 'macario', en: [BAR[0] + 2, BAR[1] + 2], rumbo: 0 } },
   actores: {
     macario: { nombre: 'El Macario' }, frammy: { nombre: 'El Frammy' }, gamba: { nombre: 'El Gamba' }, lobo: { nombre: 'El Lobo' },
-    cliente1: { como: 'cliente', nombre: 'Uno con visera', color: '#8e6f3e', icono: true },
-    cliente2: { como: 'cliente', nombre: 'Una con plataformas', color: '#a04a7a', icono: true },
-    cliente3: { como: 'cliente', nombre: 'Uno que lleva el compás', color: '#4a7aa0', icono: true },
+    cliente1: { como: 'cliente', figura: 'chico', nombre: 'Uno con visera', color: '#8e6f3e', icono: true },
+    cliente2: { como: 'cliente', figura: 'chica', nombre: 'Una con plataformas', color: '#a04a7a', icono: true },
+    cliente3: { como: 'cliente', figura: 'chico', nombre: 'Uno que lleva el compás', color: '#4a7aa0', icono: true },
     secreta: { como: 'cliente', nombre: 'Uno que no baila a tiempo', color: '#5f6a5a', icono: true },
   },
   pasos: [
