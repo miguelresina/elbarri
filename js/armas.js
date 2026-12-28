@@ -80,7 +80,7 @@ function tirachinas() {
     if (rival) { if (c.activa) c.herir(rival.id, A.dano); }
     else if (persona) {
       const r = gente.derribar(persona, ux, uy, { fuerza: 2.2, revuelve: gente.GENTE.revuelve * 0.5 });
-      if (r.acierto) { window.__sonido?.choque?.(0.3, { x: q.x, y: q.y }); emitir('accion:pegar', { acierto: true, x: q.x, y: q.y, arma: 'tirachinas' }); }
+      if (r.acierto) window.__sonido?.choque?.(0.3, { x: q.x, y: q.y });   // la policía ya sube por el policia:delito de abajo
     }
   });
   // Arma a distancia: la Alarma sube más que con un puñetazo aunque no dé a nadie.

@@ -14,6 +14,7 @@ export const GENTE = {
   defiende: 0.25,      // probabilidad de que cada testigo salga en su defensa en vez de huir
   defensores: 2,       // como mucho, por agresión
   rival: { salud: 30, dano: 6, v: 3 },
+  calorGolpe: 0.5,     // lo que sube la policía por un puñetazo o un palo a alguien de la calle
   robo: { min: 5, max: 40, descanso: 180, pilla: 0.15, revuelve: 0.35 },   // descanso: s hasta que vuelve a llevar algo encima
   atraco: { alcance: 3.2, min: 20, max: 80, quieto: 1.4, resiste: { punos: 0.45, palo: 0.2, petardos: 0.3, tirachinas: 0.1 } },
   sigilo: { paso: 0.5, espalda: 2.0, testigos: 5 },   // paso: fracción de la velocidad; espalda: rad desde su frente; testigos: m
@@ -174,7 +175,11 @@ export function pegar(azar = Math.random()) {
   j.rumbo = Math.atan2(dy, dx); j.colocar();
   const conPalo = arma() === 'palo';
   const r = derribar(p, dx / d, dy / d, { azar, callado, fuerza: conPalo ? 5 : GENTE.empujon, revuelve: GENTE.revuelve * (conPalo ? 0.5 : 1) });
-  if (r.acierto) { navigator.vibrate?.(40); window.__sonido?.choque?.(conPalo ? 0.45 : 0.3, { x: q.x, y: q.y }); }
+  if (r.acierto) {
+    navigator.vibrate?.(40); window.__sonido?.choque?.(conPalo ? 0.45 : 0.3, { x: q.x, y: q.y });
+    // La policía se entera aquí, se llame desde el botón o desde donde sea (con misión en curso está parada y no suma).
+    if (!r.callado) emitir('policia:delito', { gravedad: GENTE.calorGolpe, motivo: 'agresion', x: q.x, y: q.y });
+  }
   return r;
 }
 

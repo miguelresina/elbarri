@@ -84,7 +84,7 @@ export const ACCIONES = {
     const r = gente.pegar();
     if (r.espera) return;
     if (!r.acierto) { emitir('pegar', { acierto: false }); return aviso(armas.actual === 'palo' ? 'Palo al aire: no hay nadie cerca' : 'Puñetazo al aire: no hay nadie cerca'); }
-    if (!r.callado) emitir('pegar', { acierto: true, x: r.x, y: r.y });   // la policía escucha este
+    // A la policía la avisa gente.pegar() (policia:delito): aquí ya no se emite accion:pegar con acierto, para no sumar dos veces.
     aviso(r.frase);
   },
   robar() {
